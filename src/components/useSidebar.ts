@@ -7,7 +7,7 @@ export function useSidebar(config: SidebarConfig): Sidebar {
   const panelId = `sidebar-${config.id}`;
   const [width, setWidth] = useState(() => {
     const saved = Number.parseInt(localStorage.getItem(`${storage}.width`) ?? "", 10);
-    return Number.isFinite(saved) ? Math.min(config.max, Math.max(config.min, saved)) : config.width;
+    return Number.isFinite(saved) ? Math.max(config.min, saved) : config.width;
   });
   const [isCollapsed, setIsCollapsed] = useState(() => {
     const saved = localStorage.getItem(`${storage}.collapsed`);
@@ -22,7 +22,7 @@ export function useSidebar(config: SidebarConfig): Sidebar {
 
   function maxWidth(handle: HTMLDivElement) {
     const available = handle.parentElement?.clientWidth ?? window.innerWidth;
-    return Math.max(config.min, Math.min(config.max, Math.floor(available * config.ratio)));
+    return Math.max(config.min, Math.min(config.max ?? Infinity, Math.floor(available * config.ratio)));
   }
 
   function actualWidth(handle: HTMLDivElement) {
@@ -35,7 +35,8 @@ export function useSidebar(config: SidebarConfig): Sidebar {
 
   const foldedWidth = config.foldedWidth ?? FOLDED_WIDTH;
   const dividerWidth = isCollapsed && foldedWidth === 0 ? 0 : DIVIDER_WIDTH;
-  const track = isCollapsed ? `${foldedWidth}px` : `clamp(${config.min}px, ${width}px, ${config.ratio * 100}%)`;
+  const maxTrack = config.max === undefined ? `${config.ratio * 100}%` : `min(${config.max}px, ${config.ratio * 100}%)`;
+  const track = isCollapsed ? `${foldedWidth}px` : `clamp(${config.min}px, ${width}px, ${maxTrack})`;
   return {
     panelId,
     label: config.label,
@@ -49,7 +50,7 @@ export function useSidebar(config: SidebarConfig): Sidebar {
       "aria-label": `Resize ${config.label} sidebar`,
       "aria-controls": panelId,
       "aria-valuemin": config.min,
-      "aria-valuemax": config.max,
+      "aria-valuemax": config.max ?? Math.floor(window.innerWidth * config.ratio),
       "aria-valuenow": width,
       onPointerDown(event) {
         if (event.button !== 0 || drag.current) return;
@@ -70,7 +71,7 @@ export function useSidebar(config: SidebarConfig): Sidebar {
           case "ArrowLeft": resize(current - RESIZE_STEP, event.currentTarget); break;
           case "ArrowRight": resize(current + RESIZE_STEP, event.currentTarget); break;
           case "Home": resize(config.min, event.currentTarget); break;
-          case "End": resize(config.max, event.currentTarget); break;
+          case "End": resize(Infinity, event.currentTarget); break;
           default: return;
         }
         event.preventDefault();

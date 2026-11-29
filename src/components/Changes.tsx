@@ -11,6 +11,7 @@ import { splitPath } from "../git/path.helpers";
 import { copyText } from "../git/clipboard.helpers";
 import { changesListMenu, changesMenu } from "../git/menu.helpers";
 import { useExternalEditor } from "../git/useExternalEditor";
+import { isEditableTarget, isInsideDiff } from "../git/shortcuts.helpers";
 import { messageOf } from "../git/workspace.helpers";
 import type { ChangedFile } from "../git/bindings";
 import { BlameDialog } from "./BlameDialog";
@@ -52,6 +53,7 @@ export function Changes({ sidebar, repo, repositoryPath, status, revision, isBus
   const [isConventional, setIsConventional] = useState(false);
   const { options } = useContext(DiffViewContext);
   const anchor = useRef<string | null>(null);
+  const fileList = useRef<HTMLDivElement>(null);
   const menu = useContextMenu();
   const editorLabel = useExternalEditor();
   const [preview, setPreview] = useState<{ key: string; patch: string; error?: string } | null>(null);
@@ -88,6 +90,17 @@ export function Changes({ sidebar, repo, repositoryPath, status, revision, isBus
     const targets = selectedIds.includes(file.id) ? files.filter((entry) => selectedIds.includes(entry.id)) : [file];
     void stageAll(!isFullyStaged(file), targets);
   }
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const isSelectAll = (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "a";
+      if (!isSelectAll || event.defaultPrevented || !fileList.current?.offsetParent || isEditableTarget(event.target) || isInsideDiff(event.target)) return;
+      event.preventDefault();
+      setSelectedIds(visibleFiles.map((entry) => entry.id));
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
 
   const attempt = (work: Promise<void>) => void work.catch((reason: unknown) => report(messageOf(reason)));
 
@@ -237,12 +250,7 @@ export function Changes({ sidebar, repo, repositoryPath, status, revision, isBus
             <input className="field" type="search" aria-label="Filter changed files" placeholder="Filter" value={query}
               onChange={(event) => setQuery(event.target.value)} />
           </div>
-          <div className="file-list" role="group" aria-label="Changed files" onContextMenu={showListMenu} onKeyDown={(event) => {
-            if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "a") {
-              event.preventDefault();
-              setSelectedIds(files.map((entry) => entry.id));
-            }
-          }}>
+          <div className="file-list" ref={fileList} role="group" aria-label="Changed files" onContextMenu={showListMenu}>
             {visibleFiles.length === 0 && <div className="empty">No files match</div>}
             {visibleFiles.map((entry) => <FileRow key={entry.id} file={entry} isSelected={selectedIds.includes(entry.id) || (selectedIds.length === 0 && entry.id === file?.id)}
               select={select} toggle={toggle} showMenu={showFileMenu} isBusy={isBusy} />)}

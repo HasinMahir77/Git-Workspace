@@ -3,5 +3,5 @@
   "identifier": "main-window",
   "description": "Allow the main window to choose repositories and clone destinations",
   "windows": ["main"],
-  "permissions": ["core:default", "dialog:allow-open"]
+  "permissions": ["core:default", "dialog:allow-open", "core:webview:allow-set-webview-zoom", "core:window:allow-set-fullscreen", "core:window:allow-is-fullscreen"]
 }

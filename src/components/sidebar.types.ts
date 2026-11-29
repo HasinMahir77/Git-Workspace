@@ -7,7 +7,7 @@ export type SidebarConfig = {
   label: string;
   width: number;
   min: number;
-  max: number;
+  max?: number;
   ratio: number;
 };
 

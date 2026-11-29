@@ -21,6 +21,9 @@ import { WorkspaceDialog } from "./components/WorkspaceDialog";
 import { appMenus } from "./git/app-menu.helpers";
 import { git } from "./git/client";
 import { useExternalEditor } from "./git/useExternalEditor";
+import type { TShortcut } from "./git/shortcuts.types";
+import { useShortcuts } from "./git/useShortcuts";
+import { useWindowControls } from "./git/useWindowControls";
 import { DiffViewContext } from "./git/DiffViewContext";
 import { DIFF_OPTIONS_KEY, DIFF_VIEW_KEY } from "./git/diff-view.constants";
 import { readDiffOptions } from "./git/diff-view.helpers";
@@ -64,6 +67,7 @@ export function App() {
   const isRestoring = !workspace.hasRestored;
   const editorLabel = useExternalEditor();
   const repositoryMenu = useRepositoryMenu(workspace.entries, workspace.remove, workspace.setError);
+  const windowControls = useWindowControls((reason) => workspace.setError(messageOf(reason)));
 
   useEffect(() => {
     localStorage.setItem(THEME_KEY, theme);
@@ -81,26 +85,48 @@ export function App() {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.repeat || event.isComposing || dialog || isPickerOpen) return;
-      if (event.key === "Escape" && settings) {
-        closeSettings();
-        return;
-      }
-      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
-      if (event.key === ",") {
-        event.preventDefault();
-        setSettings("appearance");
-      } else if (!settings && !isRestoring && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        setIsPickerOpen(true);
-      } else if (!settings && !isRestoring && !isBusy && event.key.toLowerCase() === "o") {
-        event.preventDefault();
-        setDialog("open");
-      }
+      if (event.key === "Escape" && settings && !event.defaultPrevented && !dialog && !isPickerOpen) closeSettings();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [dialog, isPickerOpen, settings, isRestoring, isBusy]);
+  }, [dialog, isPickerOpen, settings]);
+
+  function runShortcut(shortcut: TShortcut) {
+    if (dialog || isPickerOpen) return false;
+    if (shortcut === "options") { setSettings("appearance"); return true; }
+    if (shortcut === "toggleFullscreen") { windowControls.toggleFullscreen(); return true; }
+    if (shortcut === "zoomIn") { windowControls.zoomIn(); return true; }
+    if (shortcut === "zoomOut") { windowControls.zoomOut(); return true; }
+    if (shortcut === "zoomReset") { windowControls.resetZoom(); return true; }
+    if (settings || isRestoring) return false;
+    const isReady = Boolean(repo) && !isBusy;
+    switch (shortcut) {
+      case "switchRepository": setIsPickerOpen(true); return true;
+      case "newRepository": if (!isBusy) showDialog("init"); return true;
+      case "addRepository": if (!isBusy) showDialog("open"); return true;
+      case "cloneRepository": if (!isBusy) showDialog("clone"); return true;
+      case "showChanges": if (repo) { setView("changes"); setIsComparing(false); } return Boolean(repo);
+      case "showHistory": if (repo) { setView("history"); setIsComparing(false); } return Boolean(repo);
+      case "focusSummary":
+        if (!repo) return false;
+        setView("changes");
+        setIsComparing(false);
+        requestAnimationFrame(() => document.querySelector<HTMLInputElement>("input[name='commit-summary']")?.focus());
+        return true;
+      case "branches": if (isReady && status) setIsBranchOpen((value) => !value); return isReady;
+      case "compareBranches": if (isReady && status) setIsComparing(true); return isReady;
+      case "push": if (isReady && (action?.kind === "push" || action?.kind === "publish")) activateSync(); return isReady;
+      case "pull": if (isReady && sync?.hasConfiguredUpstream) void workspace.mutate({ type: "pull" }, "Pull"); return isReady;
+      case "fetch": if (isReady) fetchRemote(); return isReady;
+      case "openTerminal": openTerminal(); return Boolean(repo);
+      case "showInFiles": if (repo) void git.reveal(repo.id).catch(reportFailure); return Boolean(repo);
+      case "openInEditor": if (repo && editorLabel) void git.openInEditor(repo.id).catch(reportFailure); return Boolean(repo);
+      case "viewOnGitHub": if (repo && repositoryMenu.hasGitHubRemote(repo.id)) void git.openOnGitHub(repo.id).catch(reportFailure); return Boolean(repo);
+      default: return false;
+    }
+  }
+
+  useShortcuts(runShortcut);
 
   function closeSettings() {
     setSettings(null);
@@ -180,7 +206,7 @@ export function App() {
           <h1 className={`repository-heading${sidebar.isCollapsed ? " is-folded" : ""}`}>
             <ToolbarButton className="repository-control" layout="subtitle" isDropdown icon={<RepoIcon />}
               text={repo?.name ?? "Choose a repository"} description="Current repository"
-              aria-label="Switch repository" title={repo ? `${repo.path} (Ctrl+K)` : "Switch repository (Ctrl+K)"}
+              aria-label="Switch repository" title={repo ? `${repo.path} (Ctrl+T)` : "Switch repository (Ctrl+T)"}
               onClick={() => setIsPickerOpen((value) => !value)} disabled={isRestoring}
               onContextMenu={(event) => { if (repo) repositoryMenu.show(event, repo); }} aria-expanded={isPickerOpen} aria-controls="repository-picker" />
           </h1>
