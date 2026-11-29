@@ -40,7 +40,7 @@ export function RecoveryBar({ repo, recovery, isBusy, run, openTerminal }: Recov
                 <code className="truncate" title={file.path}>{file.path}</code>
                 <span className="spacer" />
                 <button className="button" disabled={isBusy} onClick={() => setResolving({ id: file.id, path: file.path })}>Resolve…</button>
-                <button className="button" disabled={isBusy} onClick={() => void run({ type: "stage", id: file.id }, "Mark resolved")}>Mark resolved</button>
+                <button className="button" disabled={isBusy} onClick={() => void run({ type: "stage", ids: [file.id] }, "Mark resolved")}>Mark resolved</button>
               </li>
             ))}
           </ul>

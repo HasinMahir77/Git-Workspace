@@ -33,7 +33,7 @@ fn discarding_a_tracked_file_restores_staged_and_unstaged_edits_from_head() {
     let trash = TempDir::new().unwrap();
 
     repository
-        .discard(&file_id(&repository, "notes.txt"), trash.path())
+        .discard(&[file_id(&repository, "notes.txt")], trash.path())
         .unwrap();
 
     assert_eq!(
@@ -67,7 +67,7 @@ fn discarding_an_untracked_file_moves_it_to_the_trash_instead_of_deleting_it() {
     let trash = TempDir::new().unwrap();
 
     repository
-        .discard(&file_id(&repository, "scratch.txt"), trash.path())
+        .discard(&[file_id(&repository, "scratch.txt")], trash.path())
         .unwrap();
 
     assert!(!checkout.path().join("scratch.txt").exists());
@@ -89,7 +89,7 @@ fn discarding_a_newly_added_file_unstages_it_and_trashes_the_copy() {
     let trash = TempDir::new().unwrap();
 
     repository
-        .discard(&file_id(&repository, "added.txt"), trash.path())
+        .discard(&[file_id(&repository, "added.txt")], trash.path())
         .unwrap();
 
     assert!(!checkout.path().join("added.txt").exists());
@@ -105,7 +105,7 @@ fn discarding_a_deleted_file_brings_it_back_and_discarding_during_a_paused_merge
     let trash = TempDir::new().unwrap();
 
     repository
-        .discard(&file_id(&repository, "notes.txt"), trash.path())
+        .discard(&[file_id(&repository, "notes.txt")], trash.path())
         .unwrap();
     assert_eq!(
         std::fs::read_to_string(checkout.path().join("notes.txt")).unwrap(),
@@ -124,7 +124,7 @@ fn discarding_a_deleted_file_brings_it_back_and_discarding_during_a_paused_merge
     assert!(!merge.status.success());
     let repository = Repository::open(conflict.path()).unwrap();
     let error = repository
-        .discard(&file_id(&repository, "shared.txt"), trash.path())
+        .discard(&[file_id(&repository, "shared.txt")], trash.path())
         .unwrap_err();
     assert!(error.contains("in progress"), "{error}");
 }

@@ -167,7 +167,7 @@ fn continue_is_refused_until_every_conflict_is_marked_resolved() {
 
     checkout.write("shared.txt", "both sides\n");
     let id = repository.recovery().unwrap().unmerged[0].id.clone();
-    repository.stage(&id).unwrap();
+    repository.stage(std::slice::from_ref(&id)).unwrap();
     repository.continue_integration(&quiet()).unwrap();
 
     assert_eq!(repository.recovery().unwrap().kind, None);

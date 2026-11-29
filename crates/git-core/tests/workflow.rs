@@ -72,7 +72,7 @@ fn stages_and_unstages_only_the_selected_literal_path_before_the_first_commit() 
         .find(|file| file.path == "notes[1].txt")
         .unwrap();
 
-    repository.stage(&selected.id).unwrap();
+    repository.stage(std::slice::from_ref(&selected.id)).unwrap();
     let status = repository.status().unwrap();
     assert_eq!(
         status
@@ -82,7 +82,7 @@ fn stages_and_unstages_only_the_selected_literal_path_before_the_first_commit() 
             .count(),
         1
     );
-    repository.unstage(&selected.id).unwrap();
+    repository.unstage(std::slice::from_ref(&selected.id)).unwrap();
     assert!(
         repository
             .status()
@@ -116,7 +116,7 @@ fn streams_a_rejecting_commit_hook_and_keeps_the_index() {
         .find(|file| file.path == "notes.txt")
         .unwrap()
         .id;
-    repository.stage(&id).unwrap();
+    repository.stage(std::slice::from_ref(&id)).unwrap();
     let output = Mutex::new(String::new());
 
     let result = repository.commit(

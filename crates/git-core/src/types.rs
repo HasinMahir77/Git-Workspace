@@ -89,10 +89,10 @@ pub struct RepositoryInfo {
 )]
 pub enum Operation {
     Stage {
-        id: String,
+        ids: Vec<String>,
     },
     Unstage {
-        id: String,
+        ids: Vec<String>,
     },
     Commit {
         summary: String,
@@ -106,7 +106,7 @@ pub enum Operation {
         start: Option<String>,
     },
     Discard {
-        id: String,
+        ids: Vec<String>,
     },
     AddToGitignore {
         pattern: String,

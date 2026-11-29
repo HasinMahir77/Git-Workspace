@@ -54,7 +54,7 @@ fn a_conflicting_rebase_pauses_continues_after_resolution_and_survives_reopening
     assert_eq!(recovery.unmerged[0].path, "shared.txt");
     assert!(reopened.continue_integration(&quiet()).is_err());
     checkout.write("shared.txt", "resolved\n");
-    reopened.stage(&recovery.unmerged[0].id).unwrap();
+    reopened.stage(std::slice::from_ref(&recovery.unmerged[0].id)).unwrap();
     reopened.continue_integration(&quiet()).unwrap();
     assert_eq!(reopened.recovery().unwrap().kind, None);
     assert_eq!(checkout.git(&["branch", "--show-current"]).trim(), "main");

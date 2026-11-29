@@ -111,13 +111,10 @@ impl Repository {
         stream_git(self.root(), &arguments, execution)
     }
 
-    pub fn stage(&self, id: &str) -> Result<(), String> {
-        let (_, file) = self.changed_file(id)?;
-        self.with_path(
-            &["--literal-pathspecs", "add", "--"],
-            &file,
-            file.unstaged == "R",
-        )?;
+    pub fn stage(&self, ids: &[String]) -> Result<(), String> {
+        let (_, files) = self.changed_files(ids)?;
+        let paths = batch_paths(&files, |file| file.unstaged == "R")?;
+        self.git_with_paths(&["--literal-pathspecs", "add", "--"], paths)?;
         Ok(())
     }
 
@@ -145,11 +142,7 @@ impl Repository {
                 ]
                 .into_iter()
                 .chain(options.arguments().into_iter().map(OsString::from))
-                .chain([
-                    "--".into(),
-                    "/dev/null".into(),
-                    path,
-                ]),
+                .chain(["--".into(), "/dev/null".into(), path]),
             )?
         } else {
             let mut arguments = vec![
@@ -170,9 +163,9 @@ impl Repository {
         Ok(text(&output))
     }
 
-    pub fn unstage(&self, id: &str) -> Result<(), String> {
-        let (is_unborn, file) = self.changed_file(id)?;
-        if file.has_conflict {
+    pub fn unstage(&self, ids: &[String]) -> Result<(), String> {
+        let (is_unborn, files) = self.changed_files(ids)?;
+        if files.iter().any(|file| file.has_conflict) {
             return Err("Resolve the conflict before unstaging this file.".into());
         }
         let arguments: &[&str] = if is_unborn {
@@ -180,8 +173,8 @@ impl Repository {
         } else {
             &["--literal-pathspecs", "restore", "--staged", "--"]
         };
-        self.with_path(arguments, &file, file.staged == "R")?;
-        Ok(())
+        let paths = batch_paths(&files, |file| file.staged == "R")?;
+        self.git_with_paths(arguments, paths)
     }
 
     pub(crate) fn changed_file(&self, id: &str) -> Result<(bool, ChangedFile), String> {
@@ -192,6 +185,37 @@ impl Repository {
             .find(|file| file.id == id)
             .ok_or("This file is no longer in the change list. Refresh and try again.")?;
         Ok((status.is_unborn, file))
+    }
+
+    pub(crate) fn changed_files(&self, ids: &[String]) -> Result<(bool, Vec<ChangedFile>), String> {
+        let status = self.status()?;
+        let files = ids
+            .iter()
+            .map(|id| {
+                status
+                    .files
+                    .iter()
+                    .find(|file| &file.id == id)
+                    .cloned()
+                    .ok_or(
+                        "A file is no longer in the change list. Refresh and try again.".to_owned(),
+                    )
+            })
+            .collect::<Result<_, _>>()?;
+        Ok((status.is_unborn, files))
+    }
+
+    pub(crate) fn git_with_paths(
+        &self,
+        arguments: &[&str],
+        paths: Vec<OsString>,
+    ) -> Result<(), String> {
+        if paths.is_empty() {
+            return Ok(());
+        }
+        let mut arguments: Vec<OsString> = arguments.iter().map(OsString::from).collect();
+        arguments.extend(paths);
+        git(self.root(), arguments).map(|_| ())
     }
 
     pub(crate) fn with_path(
@@ -207,6 +231,20 @@ impl Repository {
         }
         git(self.root(), arguments)
     }
+}
+
+pub(crate) fn batch_paths(
+    files: &[ChangedFile],
+    has_original: impl Fn(&ChangedFile) -> bool,
+) -> Result<Vec<OsString>, String> {
+    let mut paths = Vec::new();
+    for file in files {
+        paths.push(decode_path(&file.id)?);
+        if let Some(original) = file.original_id.as_deref().filter(|_| has_original(file)) {
+            paths.push(decode_path(original)?);
+        }
+    }
+    Ok(paths)
 }
 
 fn validate_folder_name(name: &str) -> Result<(), String> {

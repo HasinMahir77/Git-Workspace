@@ -1,71 +1,73 @@
 use std::{fs, os::unix::ffi::OsStrExt, path::Path, process::Command};
 
-use crate::{Repository, git::git};
+use crate::{
+    ChangedFile, Repository,
+    repository::{batch_paths, decode_path},
+};
 
 const UNTRACKED: &str = "?";
 const ADDED: &str = "A";
 const RENAMED: &str = "R";
 
 impl Repository {
-    /// Throws away one file's changes the way GitHub Desktop does: tracked files return
-    /// to `HEAD`, and files that never existed in `HEAD` go to the freedesktop Trash at
-    /// `trash`, so the user can still recover them.
-    pub fn discard(&self, id: &str, trash: &Path) -> Result<(), String> {
+    /// Throws away the changes to each file the way GitHub Desktop does: tracked files
+    /// return to `HEAD`, and files that never existed in `HEAD` go to the freedesktop
+    /// Trash at `trash`, so the user can still recover them. Nothing changes unless
+    /// every file can be discarded.
+    pub fn discard(&self, ids: &[String], trash: &Path) -> Result<(), String> {
         self.require_no_paused_operation()?;
-        let (_, file) = self.changed_file(id)?;
-        if file.has_conflict {
+        let (_, files) = self.changed_files(ids)?;
+        if files.iter().any(|file| file.has_conflict) {
             return Err("Resolve the conflict before discarding this file.".into());
         }
-        let is_new = file.unstaged == UNTRACKED
-            || file.staged == ADDED
-            || file.staged == RENAMED
-            || file.unstaged == RENAMED;
-        if is_new {
-            if file.staged != "." {
-                self.with_path(
-                    &["--literal-pathspecs", "rm", "--cached", "-r", "-f", "--"],
-                    &file,
-                    false,
-                )?;
-            }
-            let path = self.root().join(super::repository::decode_path(&file.id)?);
+        let (new_files, tracked): (Vec<_>, Vec<_>) = files.into_iter().partition(is_new);
+
+        let staged_new: Vec<_> = new_files
+            .iter()
+            .filter(|file| file.staged != ".")
+            .cloned()
+            .collect();
+        self.git_with_paths(
+            &["--literal-pathspecs", "rm", "--cached", "-r", "-f", "--"],
+            batch_paths(&staged_new, |_| false)?,
+        )?;
+        for file in &new_files {
+            let path = self.root().join(decode_path(&file.id)?);
             if path.symlink_metadata().is_ok() {
                 move_to_trash(&path, trash, false)?;
             }
-            if let Some(original) = file.original_id.as_deref() {
-                git(
-                    self.root(),
-                    [
-                        std::ffi::OsString::from("--literal-pathspecs"),
-                        "restore".into(),
-                        "--source=HEAD".into(),
-                        "--staged".into(),
-                        "--worktree".into(),
-                        "--".into(),
-                        super::repository::decode_path(original)?,
-                    ],
-                )?;
-            }
-        } else {
-            let path = self.root().join(super::repository::decode_path(&file.id)?);
+        }
+        let originals = new_files
+            .iter()
+            .filter_map(|file| file.original_id.as_deref())
+            .map(decode_path)
+            .collect::<Result<_, _>>()?;
+        self.git_with_paths(RESTORE_ARGUMENTS, originals)?;
+
+        for file in &tracked {
+            let path = self.root().join(decode_path(&file.id)?);
             if path.is_file() {
                 move_to_trash(&path, trash, true)?;
             }
-            self.with_path(
-                &[
-                    "--literal-pathspecs",
-                    "restore",
-                    "--source=HEAD",
-                    "--staged",
-                    "--worktree",
-                    "--",
-                ],
-                &file,
-                false,
-            )?;
         }
-        Ok(())
+        self.git_with_paths(RESTORE_ARGUMENTS, batch_paths(&tracked, |_| false)?)
     }
+}
+
+const RESTORE_ARGUMENTS: &[&str] = &[
+    "--literal-pathspecs",
+    "restore",
+    "--source=HEAD",
+    "--staged",
+    "--worktree",
+    "--",
+];
+
+fn is_new(file: &ChangedFile) -> bool {
+    file.unstaged == UNTRACKED
+        || file.staged == ADDED
+        || file.staged == RENAMED
+        || file.unstaged == RENAMED
 }
 
 /// Moves `path` into the Trash, or leaves it in place and trashes a copy when `should_keep`.

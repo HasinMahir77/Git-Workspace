@@ -28,15 +28,15 @@ pub async fn run_operation(
         let emit = bounded_output(output);
         let execution = &Execution::cancellable(&emit, &guard.cancellation);
         match operation {
-            Operation::Stage { id } => repository.stage(&id),
-            Operation::Unstage { id } => repository.unstage(&id),
+            Operation::Stage { ids } => repository.stage(&ids),
+            Operation::Unstage { ids } => repository.unstage(&ids),
             Operation::Commit { summary, body } => repository.commit(&summary, &body, execution),
             Operation::SwitchBranch { branch } => repository.switch(&branch, false, execution),
             Operation::CreateBranch { branch, start } => match start {
                 Some(commit) => repository.create_branch_at(&branch, &commit, execution),
                 None => repository.switch(&branch, true, execution),
             },
-            Operation::Discard { id } => repository.discard(&id, &trash_directory()?),
+            Operation::Discard { ids } => repository.discard(&ids, &trash_directory()?),
             Operation::AddToGitignore { pattern } => repository.add_to_gitignore(&pattern),
             Operation::RevertCommit { commit } => repository.revert_commit(&commit, execution),
             Operation::CheckoutCommit { commit } => repository.checkout_commit(&commit, execution),

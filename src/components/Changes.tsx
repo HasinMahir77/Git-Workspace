@@ -80,10 +80,10 @@ export function Changes({ sidebar, repo, repositoryPath, status, revision, isBus
   }
 
   async function stageAll(shouldStage: boolean, targets: typeof files) {
-    for (const target of targets) {
-      if (target.hasConflict || (shouldStage ? isFullyStaged(target) : !hasStagedChanges(target))) continue;
-      if (!await run({ type: shouldStage ? "stage" : "unstage", id: target.id }, shouldStage ? "Stage" : "Unstage")) break;
-    }
+    const ids = targets
+      .filter((target) => !target.hasConflict && (shouldStage ? !isFullyStaged(target) : hasStagedChanges(target)))
+      .map((target) => target.id);
+    if (ids.length > 0) await run({ type: shouldStage ? "stage" : "unstage", ids }, shouldStage ? "Stage" : "Unstage");
   }
 
   function toggle(file: ChangedFile) {
@@ -105,9 +105,7 @@ export function Changes({ sidebar, repo, repositoryPath, status, revision, isBus
   const attempt = (work: Promise<void>) => void work.catch((reason: unknown) => report(messageOf(reason)));
 
   async function discard(targets: ChangedFile[]) {
-    for (const target of targets) {
-      if (!await run({ type: "discard", id: target.id }, "Discard changes")) break;
-    }
+    await run({ type: "discard", ids: targets.map((target) => target.id) }, "Discard changes");
   }
 
   function showFileMenu(event: MouseEvent, file: ChangedFile) {
