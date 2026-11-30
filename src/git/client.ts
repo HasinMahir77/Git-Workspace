@@ -1,7 +1,7 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import type {
-  BlameLine, BranchGroups, Commit, CommitFile, CommitMessage, Comparison, ConflictSides, DiffOptions, Operation, PullRequest, Recovery, RepositoryInfo,
+  AvailableUpdate, BlameLine, BranchGroups, Commit, CommitFile, CommitMessage, Comparison, ConflictSides, DiffOptions, Operation, PullRequest, Recovery, RepositoryInfo,
   StashEntry, Status, SyncState, ToolVersion,
 } from "./bindings";
 import { DEFAULT_DIFF_OPTIONS } from "./diff-view.constants";
@@ -18,6 +18,8 @@ export const git = {
   init: (parent: string, name: string) => invoke<RepositoryInfo>("init_repository", { parent, name }),
   clone: (parent: string, name: string, source: string, emit: (line: string) => void) =>
     invoke<RepositoryInfo>("clone_repository", { parent, name, source, output: outputChannel(emit) }),
+  checkForUpdate: () => invoke<AvailableUpdate | null>("check_for_update"),
+  installUpdate: () => invoke<void>("install_update"),
   watch: (repo: string) => invoke<void>("watch_repository", { repo }),
   status: (repo: string) => invoke<Status>("get_status", { repo }),
   syncState: (repo: string) => invoke<SyncState>("get_sync_state", { repo }),

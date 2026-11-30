@@ -1,5 +1,5 @@
 use git_gui_core::{
-    BlameLine, BranchGroups, ChangedFile, CheckSummary, Commit, CommitFile, CommitMessage,
+    AvailableUpdate, BlameLine, BranchGroups, ChangedFile, CheckSummary, Commit, CommitFile, CommitMessage,
     Comparison, ConflictSides, DiffOptions, GitHubAccount, GitHubAccounts, IntegrationKind,
     Operation, PullRequest, PushTarget, Recovery, RepositoryInfo, StashEntry, Status, SyncState,
     ToolVersion,
@@ -26,6 +26,7 @@ fn main() {
         Recovery::decl(&config),
         StashEntry::decl(&config),
         ToolVersion::decl(&config),
+        AvailableUpdate::decl(&config),
         DiffOptions::decl(&config),
         CommitMessage::decl(&config),
         BlameLine::decl(&config),

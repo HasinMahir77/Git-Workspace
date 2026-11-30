@@ -9,6 +9,8 @@ import { BranchMenu } from "./components/BranchMenu";
 import { MenuBar } from "./components/MenuBar";
 import { PullRequestButton } from "./components/PullRequestButton";
 import { ComparePanel } from "./components/ComparePanel";
+import { UpdateBar } from "./components/UpdateBar";
+import { useUpdates } from "./git/useUpdates";
 import { RecoveryBar } from "./components/RecoveryBar";
 import { SyncButton } from "./components/SyncButton";
 import { ToolbarButton } from "./components/ToolbarButton";
@@ -67,6 +69,7 @@ export function App() {
   const isRestoring = !workspace.hasRestored;
   const editorLabel = useExternalEditor();
   const repositoryMenu = useRepositoryMenu(workspace.entries, workspace.remove, workspace.setError);
+  const updates = useUpdates();
   const windowControls = useWindowControls((reason) => workspace.setError(messageOf(reason)));
 
   useEffect(() => {
@@ -246,6 +249,7 @@ export function App() {
         </header>
         <div className="shell">
           <main className="workspace">
+            {updates.state && <UpdateBar state={updates.state} install={() => void updates.install()} dismiss={updates.dismiss} />}
             {workspace.error && !dialog && (
               <div className="banner" role="alert">
                 <AlertCircle size={17} aria-hidden="true" /><p>{workspace.error}</p>
@@ -305,7 +309,8 @@ export function App() {
       {repositoryMenu.node}
       {settings && <SettingsPage section={settings} selectSection={setSettings} close={closeSettings}
         theme={theme} changeTheme={setTheme} diffView={diffView} changeDiffView={setDiffView} repositoryId={repo?.id} accountState={accounts.state}
-        accountError={accounts.error} refreshAccounts={accounts.refresh} isWorkspaceBusy={isBusy} />}
+        accountError={accounts.error} refreshAccounts={accounts.refresh} isWorkspaceBusy={isBusy}
+        shouldCheckForUpdates={updates.shouldCheck} changeShouldCheckForUpdates={updates.changeShouldCheck} />}
       {dialog && (
         <WorkspaceDialog key={dialog} kind={dialog} status={status} sync={sync} error={workspace.error}
           close={() => setDialog(null)} open={workspace.open} clone={workspace.clone} init={workspace.init}

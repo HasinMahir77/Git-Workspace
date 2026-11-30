@@ -15,6 +15,7 @@ export type IntegrationKind = "merge" | "rebase" | "cherryPick" | "revert";
 export type Recovery = { kind: IntegrationKind | null, unmerged: Array<ChangedFile>, };
 export type StashEntry = { id: string, message: string, };
 export type ToolVersion = { name: string, version: string | null, };
+export type AvailableUpdate = { version: string, };
 export type DiffOptions = { shouldIgnoreWhitespace: boolean, contextLines: number | null, };
 export type CommitMessage = { summary: string, body: string, };
 export type BlameLine = { line: number, commit: string, author: string, authoredAt: number, summary: string, text: string, };

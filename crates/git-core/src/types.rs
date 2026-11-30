@@ -326,3 +326,8 @@ pub struct PullRequest {
     pub is_draft: bool,
     pub checks: CheckSummary,
 }
+
+#[derive(Debug, Serialize, TS)]
+pub struct AvailableUpdate {
+    pub version: String,
+}

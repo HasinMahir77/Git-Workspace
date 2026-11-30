@@ -597,6 +597,8 @@ dialog::backdrop { background: var(--overlay); }
 .compare-column li { display: grid; gap: 2px; padding: 5px 10px; border-bottom: 1px solid var(--line); }
 .compare-body > .diff-panel { flex: 1; }
 .merge-row { gap: 10px; min-height: 40px; padding: 5px 10px; border-bottom: 1px solid var(--line); }
+.update-bar { gap: 8px; padding: 5px 10px; background: var(--muted-page); border-bottom: 1px solid var(--line); }
+.update-bar .update-error { color: var(--danger-text); overflow-wrap: anywhere; }
 .recovery-bar { background: var(--muted-page); border-bottom: 1px solid var(--line); }
 .recovery-heading { flex-wrap: wrap; gap: 8px; padding: 5px 10px; }
 .recovery-note { padding: 0 10px 5px; }
@@ -622,6 +624,7 @@ dialog::backdrop { background: var(--overlay); }
 .settings-stack { display: grid; gap: 15px; width: 100%; max-width: 650px; margin-inline: auto; }
 .settings-stack > h2 { font-size: 20px; font-weight: 400; }
 .settings-stack > .button { justify-self: start; }
+.update-toggle { display: flex; align-items: center; gap: 8px; }
 .settings-card { padding: 10px 15px; border: 1px solid var(--line); border-radius: var(--radius); }
 .settings-card .diagnostic-row { padding: 5px 0; }
 .settings-card .diagnostic-row + .diagnostic-row { border-top: 1px solid var(--line); }

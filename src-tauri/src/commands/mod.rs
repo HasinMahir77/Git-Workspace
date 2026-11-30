@@ -3,11 +3,13 @@ pub use accounts::*;
 mod environment;
 mod external;
 mod operations;
+mod updates;
 mod workspace;
 
 pub use environment::*;
 pub use external::*;
 pub use operations::*;
+pub use updates::*;
 pub use workspace::*;
 
 async fn blocking<T: Send + 'static>(

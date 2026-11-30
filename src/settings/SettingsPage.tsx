@@ -10,7 +10,7 @@ import type { SettingsProps } from "./settings.types";
 
 export function SettingsPage({
   section, selectSection, close, theme, changeTheme, diffView, changeDiffView, repositoryId, accountState,
-  accountError, refreshAccounts, isWorkspaceBusy,
+  accountError, refreshAccounts, isWorkspaceBusy, shouldCheckForUpdates, changeShouldCheckForUpdates,
 }: SettingsProps) {
   const title = useRef<HTMLHeadingElement>(null);
   const sidebar = useSidebar(SETTINGS);
@@ -64,6 +64,15 @@ export function SettingsPage({
             <section className="settings-stack" aria-labelledby="settings-environment">
               <h2 id="settings-environment">Git environment</h2>
               <EnvironmentSettings repositoryId={repositoryId} />
+            </section>
+          )}
+          {section === "updates" && (
+            <section className="settings-stack" aria-labelledby="settings-updates">
+              <h2 id="settings-updates">Updates</h2>
+              <label className="settings-card update-toggle">
+                <input type="checkbox" checked={shouldCheckForUpdates} onChange={(event) => changeShouldCheckForUpdates(event.target.checked)} />
+                <span>Check for updates when Git Workspace starts</span>
+              </label>
             </section>
           )}
         </div>

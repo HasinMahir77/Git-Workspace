@@ -2,7 +2,7 @@ import type { GitHubAccounts } from "../git/bindings";
 import type { DiffView } from "../git/diff-view.types";
 import type { Theme } from "../git/workspace.types";
 
-export type SettingsSection = "appearance" | "accounts" | "environment";
+export type SettingsSection = "appearance" | "accounts" | "environment" | "updates";
 
 export type SettingsProps = {
   section: SettingsSection;
@@ -17,4 +17,6 @@ export type SettingsProps = {
   accountError: string;
   refreshAccounts: () => Promise<void>;
   isWorkspaceBusy: boolean;
+  shouldCheckForUpdates: boolean;
+  changeShouldCheckForUpdates: (shouldCheck: boolean) => void;
 };

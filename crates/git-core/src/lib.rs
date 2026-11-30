@@ -12,12 +12,14 @@ mod rewrite;
 mod stash;
 mod sync;
 mod types;
+mod update;
 mod watch;
 mod web;
 
 pub use execution::{Cancellation, Execution};
 pub use repository::Repository;
-pub use watch::RepositoryWatcher;
 pub use types::*;
+pub use update::Updater;
+pub use watch::RepositoryWatcher;
 mod accounts;
 pub use accounts::GitHubCli;
