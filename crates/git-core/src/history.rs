@@ -129,7 +129,7 @@ impl Repository {
     }
 }
 
-pub(crate) const COMMIT_FORMAT: &str = "--format=%H%x00%an%x00%aI%x00%s";
+pub(crate) const COMMIT_FORMAT: &str = "--format=%H%x00%an%x00%aI%x00%s%x00%ae%x00%D";
 
 pub(crate) fn parse_commits(output: &[u8]) -> Result<Vec<Commit>, String> {
     let output = output.strip_suffix(&[0]).unwrap_or(output);
@@ -138,9 +138,9 @@ pub(crate) fn parse_commits(output: &[u8]) -> Result<Vec<Commit>, String> {
     }
     let fields: Vec<_> = output.split(|byte| *byte == 0).collect();
     fields
-        .chunks(4)
+        .chunks(6)
         .map(|fields| {
-            let [id, author, date, summary] = fields else {
+            let [id, author, date, summary, author_email, refs] = fields else {
                 return Err("Invalid Git history record".into());
             };
             Ok(Commit {
@@ -148,8 +148,17 @@ pub(crate) fn parse_commits(output: &[u8]) -> Result<Vec<Commit>, String> {
                 author: text(author),
                 date: text(date),
                 summary: text(summary),
+                author_email: text(author_email),
+                tags: tags_in(&text(refs)),
             })
         })
+        .collect()
+}
+
+fn tags_in(refs: &str) -> Vec<String> {
+    refs.split(", ")
+        .filter_map(|name| name.strip_prefix("tag: "))
+        .map(str::to_string)
         .collect()
 }
 

@@ -57,11 +57,14 @@ pub struct CommitFile {
 }
 
 #[derive(Debug, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
 pub struct Commit {
     pub id: String,
     pub summary: String,
     pub author: String,
+    pub author_email: String,
     pub date: String,
+    pub tags: Vec<String>,
 }
 
 #[derive(Debug, Serialize, TS)]

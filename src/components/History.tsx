@@ -1,5 +1,6 @@
 import { useContext, useEffect, useMemo, useState } from "react";
 import type { KeyboardEvent } from "react";
+import { TagIcon } from "@primer/octicons-react";
 import { git } from "../git/client";
 import type { Commit, CommitFile } from "../git/bindings";
 import { copyText } from "../git/clipboard.helpers";
@@ -9,6 +10,7 @@ import { commitMenu } from "../git/menu.helpers";
 import { splitPath } from "../git/path.helpers";
 import { HISTORY_PAGE_SIZE } from "../git/workspace.constants";
 import { messageOf } from "../git/workspace.helpers";
+import { CommitAvatar } from "./CommitAvatar";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { CherryPickOnto } from "./CherryPickOnto";
 import { CreateBranchDialog } from "./CreateBranchDialog";
@@ -150,7 +152,8 @@ export function History({ sidebar, repo, revision, tabs, current, isBusy, isDirt
     <header className="commit-summary">
       <h2 className="truncate" title={commit.summary}>{commit.summary}</h2>
       <div className="commit-meta">
-        <span>{commit.author}</span>
+        <span className="history-author"><CommitAvatar email={commit.authorEmail} name={commit.author} />{commit.author}</span>
+        {commit.tags.length > 0 && <span className="commit-tags"><TagIcon size={12} />{commit.tags.join(", ")}</span>}
         <time dateTime={commit.date} title={commitDateTitle(commit.date)}>{commitAge(commit.date, now)}</time>
         <code title={commit.id}>{commit.id.slice(0, SHORT_ID_LENGTH)}</code>
         {commitFiles && <span>{commitFiles.length} changed {commitFiles.length === 1 ? "file" : "files"}</span>}
@@ -211,8 +214,16 @@ export function History({ sidebar, repo, revision, tabs, current, isBusy, isDirt
             onDragOver={(event) => { if (dragged && dragged.id !== entry.id) { event.preventDefault(); setDropId(entry.id); } }}
             onDragLeave={() => setDropId((value) => value === entry.id ? null : value)} onDrop={(event) => { event.preventDefault(); dropOn(entry); }}
             onClick={() => select(entry.id)} onContextMenu={(event) => showCommitMenu(event, entry, index)}>
-            <strong className="truncate">{entry.summary}</strong>
-            <small><span className="truncate">{entry.author}</span><time dateTime={entry.date} title={commitDateTitle(entry.date)}>{commitAge(entry.date, now)}</time></small>
+            <span className="history-title">
+              <strong className="truncate">{entry.summary}</strong>
+              {entry.tags.length > 0 && (
+                <span className="commit-tags" title={entry.tags.join(", ")}>
+                  <TagIcon size={12} />
+                  <span className="truncate">{entry.tags.join(", ")}</span>
+                </span>
+              )}
+            </span>
+            <small><span className="history-author"><CommitAvatar email={entry.authorEmail} name={entry.author} /><span className="truncate">{entry.author}</span></span><time dateTime={entry.date} title={commitDateTitle(entry.date)}>{commitAge(entry.date, now)}</time></small>
           </button>
         ))}
         {hasMore && <div className="history-more"><button className="button" disabled={isLoading} onClick={() => void loadMore()}>Load more commits</button></div>}
