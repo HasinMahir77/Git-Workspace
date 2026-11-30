@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { git } from "./client";
 import type { Operation, RepositoryInfo } from "./bindings";
 import type { Repositories, Snapshot } from "./workspace.types";
+import { useRepositoryChanges } from "./useRepositoryChanges";
 import { ACTIVE_REPOSITORY_KEY, BACKGROUND_FETCH_MS, FIRST_BACKGROUND_FETCH_MS, MAX_OUTPUT_LENGTH, REPOSITORIES_KEY } from "./workspace.constants";
 import { messageOf, readSavedPaths } from "./workspace.helpers";
 
@@ -68,6 +69,8 @@ export function useWorkspace() {
     window.addEventListener("focus", onFocus);
     return () => window.removeEventListener("focus", onFocus);
   }, [refresh]);
+
+  useRepositoryChanges(repo, isRunning, refresh);
 
   const fetchRemote = snapshot?.repo === repo ? snapshot?.sync?.fetchRemote : null;
   useEffect(() => {

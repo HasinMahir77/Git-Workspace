@@ -6,10 +6,12 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .manage(repositories::Repositories::default())
         .manage(commands::AccountActions::default())
+        .manage(commands::RepositoryWatch::default())
         .invoke_handler(tauri::generate_handler![
             commands::open_repository,
             commands::init_repository,
             commands::clone_repository,
+            commands::watch_repository,
             commands::get_status,
             commands::get_sync_state,
             commands::get_branches,

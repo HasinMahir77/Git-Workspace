@@ -13,6 +13,7 @@ use crate::{
 pub struct Repository {
     root: PathBuf,
     common_directory: PathBuf,
+    git_directory: PathBuf,
 }
 
 impl Repository {
@@ -67,9 +68,13 @@ impl Repository {
         )?)
         .canonicalize()
         .map_err(|error| error.to_string())?;
+        let git_directory = path_output(&git(&root, ["rev-parse", "--absolute-git-dir"])?)
+            .canonicalize()
+            .map_err(|error| error.to_string())?;
         Ok(Self {
             root,
             common_directory,
+            git_directory,
         })
     }
 
@@ -79,6 +84,10 @@ impl Repository {
 
     pub fn common_directory(&self) -> &Path {
         &self.common_directory
+    }
+
+    pub(crate) fn git_directory(&self) -> &Path {
+        &self.git_directory
     }
 
     pub fn status(&self) -> Result<Status, String> {

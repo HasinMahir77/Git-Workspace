@@ -18,6 +18,7 @@ export const git = {
   init: (parent: string, name: string) => invoke<RepositoryInfo>("init_repository", { parent, name }),
   clone: (parent: string, name: string, source: string, emit: (line: string) => void) =>
     invoke<RepositoryInfo>("clone_repository", { parent, name, source, output: outputChannel(emit) }),
+  watch: (repo: string) => invoke<void>("watch_repository", { repo }),
   status: (repo: string) => invoke<Status>("get_status", { repo }),
   syncState: (repo: string) => invoke<SyncState>("get_sync_state", { repo }),
   branches: (repo: string) => invoke<string[]>("get_branches", { repo }),

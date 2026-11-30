@@ -1,13 +1,33 @@
-use std::path::PathBuf;
+use std::{path::PathBuf, sync::Mutex};
 
 use git_gui_core::{
     BlameLine, BranchGroups, Commit, CommitFile, CommitMessage, Comparison, ConflictSides,
-    DiffOptions, GitHubCli, PullRequest, Recovery, Repository, RepositoryInfo, StashEntry, Status,
+    DiffOptions, GitHubCli, PullRequest, Recovery, Repository, RepositoryInfo, RepositoryWatcher, StashEntry, Status,
     SyncState,
 };
-use tauri::State;
+use tauri::{AppHandle, Emitter, State};
 
 use crate::{commands::blocking, repositories::Repositories};
+
+const REPOSITORY_CHANGED_EVENT: &str = "repository-changed";
+
+#[derive(Default)]
+pub struct RepositoryWatch(Mutex<Option<RepositoryWatcher>>);
+
+#[tauri::command]
+pub async fn watch_repository(
+    repo: String,
+    app: AppHandle,
+    state: State<'_, Repositories>,
+    watch: State<'_, RepositoryWatch>,
+) -> Result<(), String> {
+    let entry = state.get(&repo)?;
+    let watcher = entry.repository.watch(move || {
+        let _ = app.emit(REPOSITORY_CHANGED_EVENT, &repo);
+    })?;
+    *watch.0.lock().map_err(|_| "Repository watching is unavailable.")? = Some(watcher);
+    Ok(())
+}
 
 #[tauri::command]
 pub async fn init_repository(
