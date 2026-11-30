@@ -11,7 +11,7 @@ Get the latest `.deb` or `.AppImage` (Ubuntu x64) from the [Releases page](https
 Install the generated `.deb` with Ubuntu's package installer or run:
 
 ```sh
-sudo apt install "./src-tauri/target/release/bundle/deb/Git Workspace_0.6.0_amd64.deb"
+sudo apt install "./src-tauri/target/release/bundle/deb/Git Workspace_0.6.1_amd64.deb"
 ```
 
 Open **Git Workspace** in the app launcher. If your shell sets up tools for a repo's hooks, you can also launch the app by running `git-workspace` from that terminal.
