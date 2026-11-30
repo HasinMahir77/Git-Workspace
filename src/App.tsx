@@ -94,7 +94,7 @@ export function App() {
 
   function runShortcut(shortcut: TShortcut) {
     if (dialog || isPickerOpen) return false;
-    if (shortcut === "options") { setSettings("appearance"); return true; }
+    if (shortcut === "options") { setSettings("general"); return true; }
     if (shortcut === "toggleFullscreen") { windowControls.toggleFullscreen(); return true; }
     if (shortcut === "zoomIn") { windowControls.zoomIn(); return true; }
     if (shortcut === "zoomOut") { windowControls.zoomOut(); return true; }
@@ -178,7 +178,7 @@ export function App() {
     hasRepository: Boolean(repo), isBusy, hasGitHubRemote: repo ? repositoryMenu.hasGitHubRemote(repo.id) : false, editorLabel,
     syncTitle: action?.title ?? null,
     newRepository: () => showDialog("init"), addRepository: () => showDialog("open"), cloneRepository: () => showDialog("clone"),
-    openSettings: () => setSettings("appearance"), openAccounts: () => setSettings("accounts"), switchRepository: () => setIsPickerOpen(true),
+    openSettings: () => setSettings("general"), openAccounts: () => setSettings("general"), switchRepository: () => setIsPickerOpen(true),
     refresh: workspace.refresh, openTerminal,
     showInFiles: () => { if (repo) void git.reveal(repo.id).catch(reportFailure); },
     openInEditor: () => { if (repo) void git.openInEditor(repo.id).catch(reportFailure); },
@@ -239,7 +239,7 @@ export function App() {
             <span className="spacer" />
             <button type="button" className="toolbar-icon-button account-trigger" aria-label="Manage GitHub accounts"
               title={accounts.active?.login ? `GitHub account: ${accounts.active.login}` : "GitHub accounts"}
-              onClick={() => setSettings("accounts")}>
+              onClick={() => setSettings("general")}>
               <AccountAvatar login={accounts.active?.login} />
               {accounts.active?.login ? <span className="sr-only">{accounts.active.login}</span> : null}
             </button>

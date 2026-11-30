@@ -40,7 +40,7 @@ Drag the divider beside Changes, History, or the Settings navigation to resize i
 
 ## GitHub accounts
 
-Use **Settings → GitHub accounts** or the account icon in the toolbar to sign in through GitHub CLI, see the active account and profile picture, or switch to another saved account. Sign-in opens GitHub's device verification page in your browser. Install a current version of GitHub CLI that supports `gh auth status --json`.
+Use **Settings → General** or the account icon in the toolbar to sign in through GitHub CLI, see the active account and profile picture, or switch to another saved account. Sign-in opens GitHub's device verification page in your browser. Install a current version of GitHub CLI that supports `gh auth status --json`.
 
 If Git HTTPS uses another credential helper, **Set up Git HTTPS** configures the GitHub CLI helper for github.com after you confirm. This affects other Git tools too. SSH connections use your SSH configuration, and commit authors use your Git configuration.
 

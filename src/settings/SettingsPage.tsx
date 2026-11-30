@@ -32,7 +32,7 @@ export function SettingsPage({
         </nav>
         <SidebarDivider sidebar={sidebar} />
         <div className="settings-main">
-          {section === "appearance" && (
+          <div className="settings-general" hidden={section !== "general"}>
             <section className="settings-stack" aria-labelledby="settings-appearance">
               <h2 id="settings-appearance">Appearance</h2>
               <fieldset className="theme-options">
@@ -54,25 +54,23 @@ export function SettingsPage({
                 <label><input type="radio" name="diff-view" checked={diffView === "unified"} onChange={() => changeDiffView("unified")} /> Unified</label>
               </fieldset>
             </section>
-          )}
-          <section className="settings-stack" aria-labelledby="settings-accounts" hidden={section !== "accounts"}>
+          <section className="settings-stack" aria-labelledby="settings-accounts">
             <h2 id="settings-accounts">GitHub accounts</h2>
             <AccountSettings accountState={accountState} loadError={accountError} refresh={refreshAccounts}
               isWorkspaceBusy={isWorkspaceBusy} />
           </section>
-          {section === "environment" && (
-            <section className="settings-stack" aria-labelledby="settings-environment">
-              <h2 id="settings-environment">Git environment</h2>
-              <EnvironmentSettings repositoryId={repositoryId} />
-            </section>
-          )}
-          {section === "updates" && (
             <section className="settings-stack" aria-labelledby="settings-updates">
               <h2 id="settings-updates">Updates</h2>
               <label className="settings-card update-toggle">
                 <input type="checkbox" checked={shouldCheckForUpdates} onChange={(event) => changeShouldCheckForUpdates(event.target.checked)} />
                 <span>Check for updates when Git Workspace starts</span>
               </label>
+            </section>
+          </div>
+          {section === "environment" && (
+            <section className="settings-stack" aria-labelledby="settings-environment">
+              <h2 id="settings-environment">Git environment</h2>
+              <EnvironmentSettings repositoryId={repositoryId} />
             </section>
           )}
         </div>

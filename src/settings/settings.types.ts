@@ -2,7 +2,7 @@ import type { GitHubAccounts } from "../git/bindings";
 import type { DiffView } from "../git/diff-view.types";
 import type { Theme } from "../git/workspace.types";
 
-export type SettingsSection = "appearance" | "accounts" | "environment" | "updates";
+export type SettingsSection = "general" | "environment";
 
 export type SettingsProps = {
   section: SettingsSection;

@@ -297,7 +297,7 @@ input[type="checkbox"] { flex-shrink: 0; width: 13px; height: 13px; margin: 0; a
 /* App frame */
 .app-frame, .workspace-page, .settings-page { width: 100%; height: 100vh; overflow: hidden; }
 .workspace-page, .settings-page { display: flex; flex-direction: column; }
-.workspace-page[hidden], .settings-stack[hidden] { display: none; }
+.workspace-page[hidden], .settings-stack[hidden], .settings-general[hidden] { display: none; }
 .shell { display: flex; flex: 1; min-height: 0; overflow: hidden; }
 .shell > .workspace { flex: 1; }
 .workspace { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
@@ -631,6 +631,7 @@ dialog::backdrop { background: var(--overlay); }
 .settings-nav.is-collapsed .settings-nav-label { display: none; }
 .settings-main { overflow: auto; padding: 20px clamp(20px, 4vw, 40px); }
 .settings-stack { display: grid; gap: 15px; width: 100%; max-width: 650px; margin-inline: auto; }
+.settings-general { display: grid; gap: 32px; }
 .settings-stack > h2 { font-size: 20px; font-weight: 400; }
 .settings-stack > .button { justify-self: start; }
 .update-toggle { display: flex; align-items: center; gap: 8px; }
