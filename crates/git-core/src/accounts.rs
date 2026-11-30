@@ -97,6 +97,24 @@ impl GitHubCli {
         }))
     }
 
+    /// The GitHub login of the account that authored `commit` on github.com, if GitHub knows one.
+    pub fn commit_author_login(&self, directory: &std::path::Path, commit: &str) -> Result<Option<String>, String> {
+        if commit.is_empty() || !commit.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+            return Err("Invalid commit ID".into());
+        }
+        let output = self
+            .command()
+            .current_dir(directory)
+            .args(["api", &format!("repos/{{owner}}/{{repo}}/commits/{commit}"), "--jq", ".author.login"])
+            .output()
+            .map_err(|_| "GitHub CLI (gh) is unavailable.")?;
+        if !output.status.success() {
+            return Err("Could not ask GitHub who wrote this commit.".into());
+        }
+        let login = String::from_utf8_lossy(&output.stdout).trim().to_owned();
+        Ok((!login.is_empty() && login != "null").then_some(login))
+    }
+
     pub fn switch_account(&self, login: &str) -> Result<(), String> {
         if login.is_empty()
             || login.starts_with('-')

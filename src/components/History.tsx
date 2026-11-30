@@ -152,7 +152,7 @@ export function History({ sidebar, repo, revision, tabs, current, isBusy, isDirt
     <header className="commit-summary">
       <h2 className="truncate" title={commit.summary}>{commit.summary}</h2>
       <div className="commit-meta">
-        <span className="history-author"><CommitAvatar email={commit.authorEmail} name={commit.author} />{commit.author}</span>
+        <span className="history-author"><CommitAvatar repo={repo} commit={commit.id} email={commit.authorEmail} name={commit.author} />{commit.author}</span>
         {commit.tags.length > 0 && <span className="commit-tags"><TagIcon size={12} />{commit.tags.join(", ")}</span>}
         <time dateTime={commit.date} title={commitDateTitle(commit.date)}>{commitAge(commit.date, now)}</time>
         <code title={commit.id}>{commit.id.slice(0, SHORT_ID_LENGTH)}</code>
@@ -223,7 +223,7 @@ export function History({ sidebar, repo, revision, tabs, current, isBusy, isDirt
                 </span>
               )}
             </span>
-            <small><span className="history-author"><CommitAvatar email={entry.authorEmail} name={entry.author} /><span className="truncate">{entry.author}</span></span><time dateTime={entry.date} title={commitDateTitle(entry.date)}>{commitAge(entry.date, now)}</time></small>
+            <small><span className="history-author"><CommitAvatar repo={repo} commit={entry.id} email={entry.authorEmail} name={entry.author} /><span className="truncate">{entry.author}</span></span><time dateTime={entry.date} title={commitDateTitle(entry.date)}>{commitAge(entry.date, now)}</time></small>
           </button>
         ))}
         {hasMore && <div className="history-more"><button className="button" disabled={isLoading} onClick={() => void loadMore()}>Load more commits</button></div>}

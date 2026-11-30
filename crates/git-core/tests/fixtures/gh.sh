@@ -26,5 +26,11 @@ case "$*" in
             exit 1
         fi
         ;;
+    'api repos/{owner}/{repo}/commits/abc123 --jq .author.login')
+        printf 'octocat\n'
+        ;;
+    'api repos/{owner}/{repo}/commits/def456 --jq .author.login')
+        printf 'null\n'
+        ;;
     *) exit 1 ;;
 esac

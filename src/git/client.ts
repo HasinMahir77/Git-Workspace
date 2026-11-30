@@ -43,6 +43,7 @@ export const git = {
   openInEditor: (repo: string, path?: string) => invoke<void>("open_in_editor", { repo, path: path ?? null }),
   openDefault: (repo: string, path: string) => invoke<void>("open_with_default_program", { repo, path }),
   openOnGitHub: (repo: string, commit?: string) => invoke<void>("open_on_github", { repo, commit: commit ?? null }),
+  commitAuthorLogin: (repo: string, commit: string) => invoke<string | null>("get_commit_author_login", { repo, commit }),
   headMessage: (repo: string) => invoke<CommitMessage>("get_head_message", { repo }),
   blame: (repo: string, path: string) => invoke<BlameLine[]>("get_blame", { repo, path }),
   conflictSides: (repo: string, file: string) => invoke<ConflictSides>("get_conflict_sides", { repo, file }),

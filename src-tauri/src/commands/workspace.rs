@@ -190,3 +190,13 @@ pub async fn get_pull_request(
     let entry = state.get(&repo)?;
     blocking(move || GitHubCli::default().pull_request(entry.repository.root())).await
 }
+
+#[tauri::command]
+pub async fn get_commit_author_login(
+    repo: String,
+    commit: String,
+    state: State<'_, Repositories>,
+) -> Result<Option<String>, String> {
+    let entry = state.get(&repo)?;
+    blocking(move || GitHubCli::default().commit_author_login(entry.repository.root(), &commit)).await
+}

@@ -40,6 +40,7 @@ fn main() {
             commands::get_blame,
             commands::get_conflict_sides,
             commands::get_pull_request,
+            commands::get_commit_author_login,
             commands::github_accounts,
             commands::sign_in_to_github,
             commands::cancel_github_sign_in,

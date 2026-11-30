@@ -132,3 +132,13 @@ fn a_branch_without_a_pull_request_is_not_an_error() {
 
     assert!(pull_request.is_none());
 }
+
+#[test]
+fn finds_the_github_login_that_authored_a_commit() {
+    let fixture = CliFixture::new();
+    let cli = GitHubCli::new(fixture.program());
+
+    assert_eq!(cli.commit_author_login(fixture.directory.path(), "abc123").unwrap().as_deref(), Some("octocat"));
+    assert_eq!(cli.commit_author_login(fixture.directory.path(), "def456").unwrap(), None);
+    assert!(cli.commit_author_login(fixture.directory.path(), "not-a-commit").is_err());
+}
