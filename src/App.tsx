@@ -9,7 +9,7 @@ import { BranchMenu } from "./components/BranchMenu";
 import { MenuBar } from "./components/MenuBar";
 import { PullRequestButton } from "./components/PullRequestButton";
 import { ComparePanel } from "./components/ComparePanel";
-import { UpdateBar } from "./components/UpdateBar";
+import { UpdateDialog } from "./components/UpdateDialog";
 import { useUpdates } from "./git/useUpdates";
 import { RecoveryBar } from "./components/RecoveryBar";
 import { SyncButton } from "./components/SyncButton";
@@ -247,7 +247,6 @@ export function App() {
         </header>
         <div className="shell">
           <main className="workspace">
-            {updates.state && <UpdateBar state={updates.state} install={() => void updates.install()} dismiss={updates.dismiss} />}
             {workspace.error && !dialog && (
               <div className="banner" role="alert">
                 <AlertCircle size={17} aria-hidden="true" /><p>{workspace.error}</p>
@@ -305,6 +304,7 @@ export function App() {
         </div>
       </div>
       {repositoryMenu.node}
+      {updates.state && <UpdateDialog state={updates.state} install={() => void updates.install()} dismiss={updates.dismiss} />}
       {settings && <SettingsPage section={settings} selectSection={setSettings} close={closeSettings}
         theme={theme} changeTheme={setTheme} diffView={diffView} changeDiffView={setDiffView} repositoryId={repo?.id} accountState={accounts.state}
         accountError={accounts.error} refreshAccounts={accounts.refresh} isWorkspaceBusy={isBusy}

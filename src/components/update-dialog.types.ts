@@ -1,6 +1,6 @@
 import type { UpdateState } from "../git/update.types";
 
-export type UpdateBarProps = {
+export type UpdateDialogProps = {
   state: UpdateState;
   install: () => void;
   dismiss: () => void;
