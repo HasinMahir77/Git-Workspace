@@ -6,8 +6,8 @@ import { AVATAR_SIZE, GITHUB_AVATAR_URL, GRAVATAR_URL } from "./commit-avatar.co
 
 const loginLookups = new Map<string, Promise<string | null>>();
 
-function lookUpLogin(repo: string, commit: string, email: string) {
-  const key = `${repo}:${email}`;
+function lookUpLogin(repo: string, commit: string) {
+  const key = `${repo}:${commit}`;
   const cached = loginLookups.get(key);
   if (cached) return cached;
   const lookup = git.commitAuthorLogin(repo, commit).catch(() => null);
@@ -36,7 +36,7 @@ export function CommitAvatar({ repo, commit, email, name }: { repo: string; comm
     if (login) { setSource(githubAvatarUrl(login)); return; }
     let isCurrent = true;
     setSource("");
-    void lookUpLogin(repo, commit, email).then(async (found) => {
+    void lookUpLogin(repo, commit).then(async (found) => {
       const url = found ? githubAvatarUrl(found) : email ? await gravatarUrl(email) : "";
       if (isCurrent) setSource(url);
     });

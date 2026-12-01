@@ -336,6 +336,7 @@ input[type="checkbox"] { flex-shrink: 0; width: 13px; height: 13px; margin: 0; a
 .toolbar-icon-button + .toolbar-icon-button { border-left: 0; }
 .ahead-behind { display: flex; align-items: center; gap: 5px; height: 14px; margin-right: 10px; padding: 0 6px; border-radius: 8px; background: var(--toolbar-badge); font-size: var(--font-size-xs); font-weight: 600; line-height: 1; }
 .ahead-behind span { display: flex; align-items: center; gap: 3px; }
+.account-trigger { border-left: 0; }
 .account-trigger .account-avatar { width: 20px; height: 20px; flex-basis: 20px; }
 
 /* Toolbar foldouts */
