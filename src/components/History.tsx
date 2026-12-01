@@ -1,6 +1,6 @@
 import { useContext, useEffect, useMemo, useState } from "react";
 import type { KeyboardEvent } from "react";
-import { TagIcon } from "@primer/octicons-react";
+import { ArrowUpIcon, TagIcon } from "@primer/octicons-react";
 import { git } from "../git/client";
 import type { Commit, CommitFile } from "../git/bindings";
 import { copyText } from "../git/clipboard.helpers";
@@ -217,6 +217,7 @@ export function History({ sidebar, repo, revision, tabs, current, isBusy, isDirt
             onDragLeave={() => setDropId((value) => value === entry.id ? null : value)} onDrop={(event) => { event.preventDefault(); dropOn(entry); }}
             onClick={(event) => { event.currentTarget.focus(); select(entry.id); }} onContextMenu={(event) => showCommitMenu(event, entry, index)}>
             <span className="history-title">
+              {entry.isUnpushed ? <span className="history-unpushed" title="Not pushed to remote" aria-label="Not pushed to remote"><ArrowUpIcon size={14} /></span> : null}
               <strong className="truncate">{entry.summary}</strong>
               {entry.tags.length > 0 && (
                 <span className="commit-tags" title={entry.tags.join(", ")}>

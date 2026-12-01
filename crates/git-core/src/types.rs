@@ -65,6 +65,7 @@ pub struct Commit {
     pub author_email: String,
     pub date: String,
     pub tags: Vec<String>,
+    pub is_unpushed: bool,
 }
 
 #[derive(Debug, Serialize, TS)]

@@ -2,12 +2,14 @@ use crate::{
     Commit, CommitFile, DiffOptions, Execution, Repository,
     git::{git, text},
 };
+use std::collections::HashSet;
 
 pub const HISTORY_PAGE_SIZE: u32 = 30;
 
 impl Repository {
     pub fn history(&self, offset: u32) -> Result<Vec<Commit>, String> {
-        if self.status()?.is_unborn {
+        let status = self.status()?;
+        if status.is_unborn {
             return Ok(Vec::new());
         }
         let output = git(
@@ -22,7 +24,21 @@ impl Repository {
                 "--",
             ],
         )?;
-        parse_commits(&output)
+        let mut commits = parse_commits(&output)?;
+        if status.branch.is_some() {
+            let arguments = if status.has_upstream_ref {
+                vec!["rev-list", "HEAD", "--not", "@{upstream}", "--"]
+            } else {
+                vec!["rev-list", "HEAD", "--not", "--remotes", "--"]
+            };
+            let unpushed = git(self.root(), arguments)?;
+            let unpushed = text(&unpushed);
+            let ids: HashSet<&str> = unpushed.lines().collect();
+            for commit in &mut commits {
+                commit.is_unpushed = ids.contains(commit.id.as_str());
+            }
+        }
+        Ok(commits)
     }
 
     pub fn commit_diff(&self, id: &str, paths: &[String]) -> Result<String, String> {
@@ -150,6 +166,7 @@ pub(crate) fn parse_commits(output: &[u8]) -> Result<Vec<Commit>, String> {
                 summary: text(summary),
                 author_email: text(author_email),
                 tags: tags_in(&text(refs)),
+                is_unpushed: false,
             })
         })
         .collect()

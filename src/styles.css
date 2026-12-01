@@ -541,6 +541,8 @@ input[type="checkbox"]:disabled { opacity: 0.5; cursor: not-allowed; }
 .history-item strong { font-weight: 600; }
 .history-item small { display: flex; justify-content: space-between; align-items: center; gap: 5px; }
 .history-title { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.history-unpushed { display: inline-flex; flex: none; color: var(--muted); }
+.file-list:focus-within .history-item[aria-pressed="true"] .history-unpushed { color: inherit; }
 .history-title strong { flex: 0 1 auto; min-width: 0; }
 .history-author { display: flex; align-items: center; gap: 5px; min-width: 0; }
 .commit-avatar { display: grid; place-items: center; flex: 0 0 16px; width: 16px; height: 16px; overflow: hidden; border-radius: 50%; color: var(--muted); background: var(--selected-inactive); }

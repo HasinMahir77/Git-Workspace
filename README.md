@@ -4,14 +4,14 @@ A desktop Git client for Ubuntu and Apple Silicon Macs. It runs your installed G
 
 ## Download
 
-Get the Ubuntu x64 `.deb` or `.AppImage`, or the Apple Silicon `_aarch64.dmg`, from the [Releases page](https://github.com/HasinMahir77/Git-Workspace/releases/latest). Pushing a tag like `v1.1.2` builds and publishes the bundles.
+Get the Ubuntu x64 `.deb` or `.AppImage`, or the Apple Silicon `_aarch64.dmg`, from the [Releases page](https://github.com/HasinMahir77/Git-Workspace/releases/latest). Pushing a tag like `v1.1.3` builds and publishes the bundles.
 
 ## Install on Ubuntu
 
 Install the generated `.deb` with Ubuntu's package installer or run:
 
 ```sh
-sudo apt install "./src-tauri/target/release/bundle/deb/Git Workspace_1.1.2_amd64.deb"
+sudo apt install "./src-tauri/target/release/bundle/deb/Git Workspace_1.1.3_amd64.deb"
 ```
 
 Open **Git Workspace** in the app launcher. If your shell sets up tools for a repo's hooks, you can also launch the app by running `git-workspace` from that terminal.
