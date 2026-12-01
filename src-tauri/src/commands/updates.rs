@@ -28,3 +28,17 @@ pub async fn install_update(app: AppHandle) -> Result<(), String> {
     #[cfg(target_os = "linux")]
     blocking(move || updater.install()).await
 }
+
+#[tauri::command]
+pub fn restart_after_update(app: AppHandle) -> Result<(), String> {
+    #[cfg(target_os = "linux")]
+    if std::env::var_os("APPIMAGE").is_some() {
+        std::process::Command::new("/usr/bin/git-workspace")
+            .spawn()
+            .map_err(|error| format!("Could not restart Git Workspace: {error}"))?;
+        app.exit(0);
+        return Ok(());
+    }
+    app.request_restart();
+    Ok(())
+}

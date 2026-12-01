@@ -306,7 +306,7 @@ export function App() {
         </div>
       </div>
       {repositoryMenu.node}
-      {updates.state && <UpdateDialog state={updates.state} install={() => void updates.install()} dismiss={updates.dismiss} />}
+      {updates.state && <UpdateDialog state={updates.state} install={() => void updates.install()} restart={() => void updates.restart()} dismiss={updates.dismiss} />}
       {settings && <SettingsPage section={settings} selectSection={setSettings} close={closeSettings}
         theme={theme} changeTheme={setTheme} diffView={diffView} changeDiffView={setDiffView} repositoryId={repo?.id} accountState={accounts.state}
         accountError={accounts.error} refreshAccounts={accounts.refresh} isWorkspaceBusy={isBusy}

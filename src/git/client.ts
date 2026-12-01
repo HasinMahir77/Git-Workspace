@@ -20,6 +20,7 @@ export const git = {
     invoke<RepositoryInfo>("clone_repository", { parent, name, source, output: outputChannel(emit) }),
   checkForUpdate: () => invoke<AvailableUpdate | null>("check_for_update"),
   installUpdate: () => invoke<void>("install_update"),
+  restartAfterUpdate: () => invoke<void>("restart_after_update"),
   watch: (repo: string) => invoke<void>("watch_repository", { repo }),
   status: (repo: string) => invoke<Status>("get_status", { repo }),
   syncState: (repo: string) => invoke<SyncState>("get_sync_state", { repo }),

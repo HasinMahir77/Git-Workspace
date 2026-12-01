@@ -36,5 +36,13 @@ export function useUpdates() {
     }
   }
 
-  return { shouldCheck, changeShouldCheck, state, install, dismiss: () => setState(null) };
+  async function restart() {
+    try {
+      await git.restartAfterUpdate();
+    } catch (reason: unknown) {
+      setState((current) => current && { ...current, error: messageOf(reason) });
+    }
+  }
+
+  return { shouldCheck, changeShouldCheck, state, install, restart, dismiss: () => setState(null) };
 }

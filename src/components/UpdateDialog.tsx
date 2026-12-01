@@ -2,7 +2,7 @@ import { Modal } from "./Modal";
 import { isMacOS } from "../git/platform.helpers";
 import type { UpdateDialogProps } from "./update-dialog.types";
 
-export function UpdateDialog({ state, install, dismiss }: UpdateDialogProps) {
+export function UpdateDialog({ state, install, restart, dismiss }: UpdateDialogProps) {
   const { update, status, error } = state;
   const isInstalling = status === "installing";
   const isInstalled = status === "installed";
@@ -24,9 +24,10 @@ export function UpdateDialog({ state, install, dismiss }: UpdateDialogProps) {
           <p>Git Workspace {update.version} is available.</p>
         )}
         {hasOpenedDownload && <p>Once the download finishes, quit Git Workspace, open the disk image, and replace the app in Applications.</p>}
-        {status === "failed" && <p role="alert" className="update-error">{error}</p>}
+        {error && <p role="alert" className="update-error">{error}</p>}
         <div className="dialog-actions">
           <button type="button" className="button" disabled={isInstalling} onClick={close}>{isFinished ? "Close" : "Later"}</button>
+          {isInstalled && <button type="button" className="button primary" autoFocus onClick={restart}>Restart now</button>}
           {!isFinished && (
             <button type="button" className="button primary" autoFocus disabled={isInstalling} onClick={install}>
               {actionLabel}

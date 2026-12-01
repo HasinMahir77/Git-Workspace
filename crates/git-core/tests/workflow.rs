@@ -9,7 +9,7 @@ fn creates_an_unborn_repository_in_a_new_folder_and_refuses_to_reuse_it() {
     let name = "release notes";
     let repository = Repository::init_into(parent.path(), name).unwrap();
 
-    assert_eq!(repository.root(), parent.path().join(name));
+    assert_eq!(repository.root(), parent.path().join(name).canonicalize().unwrap());
     assert!(repository.status().unwrap().is_unborn);
     assert!(Repository::init_into(parent.path(), name).is_err());
     assert!(Repository::init_into(parent.path(), "../outside").is_err());
@@ -52,7 +52,7 @@ fn opens_a_subdirectory_and_reports_untracked_changes_on_an_unborn_branch() {
     let repository = Repository::open(&nested).unwrap();
     let status = repository.status().unwrap();
 
-    assert_eq!(repository.root(), checkout.path());
+    assert_eq!(repository.root(), checkout.path().canonicalize().unwrap());
     assert_eq!(status.branch.as_deref(), Some("main"));
     assert!(status.is_unborn);
     assert_eq!(status.files[0].path, "src/report [draft].txt");

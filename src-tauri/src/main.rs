@@ -28,6 +28,7 @@ fn main() {
             commands::tool_versions,
             commands::check_for_update,
             commands::install_update,
+            commands::restart_after_update,
             commands::open_terminal,
             commands::external_editor,
             commands::reveal_in_file_manager,
