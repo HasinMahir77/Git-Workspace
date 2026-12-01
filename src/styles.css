@@ -60,6 +60,7 @@
 
   --tab-hover: #f6f8fa;
   --tab-count: #e1e4e8;
+  --history-unpushed-bg: #6a737d;
 
   --diff-text: #24292e;
   --diff-alt-text: #444d56;
@@ -541,8 +542,8 @@ input[type="checkbox"]:disabled { opacity: 0.5; cursor: not-allowed; }
 .history-item strong { font-weight: 600; }
 .history-item small { grid-column: 1; display: flex; justify-content: space-between; align-items: center; gap: 5px; min-width: 0; }
 .history-title { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.history-unpushed { grid-column: 2; grid-row: 1 / 3; display: inline-flex; align-items: center; justify-content: center; align-self: center; width: 26px; height: 18px; border-radius: 999px; color: var(--text); background: var(--tab-count); }
-.file-list:focus-within .history-item[aria-pressed="true"] .history-unpushed { color: var(--selected-active-text); background: rgba(255, 255, 255, 0.25); }
+.history-unpushed { grid-column: 2; grid-row: 1 / 3; display: inline-flex; align-items: center; justify-content: center; align-self: center; width: 26px; height: 18px; border-radius: 999px; color: #fff; background: var(--history-unpushed-bg); }
+.file-list:focus-within .history-item[aria-pressed="true"] .history-unpushed { color: var(--selected-active); background: var(--selected-active-text); }
 .history-title strong { flex: 0 1 auto; min-width: 0; }
 .history-author { display: flex; align-items: center; gap: 5px; min-width: 0; }
 .commit-avatar { display: grid; place-items: center; flex: 0 0 16px; width: 16px; height: 16px; overflow: hidden; border-radius: 50%; color: var(--muted); background: var(--selected-inactive); }
