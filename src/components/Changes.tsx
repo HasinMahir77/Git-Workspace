@@ -144,18 +144,22 @@ export function Changes({ sidebar, repo, repositoryPath, status, revision, isBus
   const hasBothSides = file !== undefined && isPartlyStaged(file);
   const isStaged = file === undefined ? false : hasBothSides && pickedSide?.id === file.id ? pickedSide.isStaged : !hasUnstagedChanges(file);
   const id = file?.id;
-  const key = `${id}:${isStaged}:${revision}:${options.shouldIgnoreWhitespace}:${options.contextLines}`;
+  const key = `${id}:${isStaged}:${options.shouldIgnoreWhitespace}:${options.contextLines}`;
 
   useEffect(() => {
     if (!id) return;
     let isCurrent = true;
     void git.diff(repo, id, isStaged, options).then((patch) => {
-      if (isCurrent) setPreview({ key, patch });
+      if (!isCurrent) return;
+      setPreview((value) => {
+        const isUnchanged = value?.key === key && value.patch === patch && !value.error;
+        return isUnchanged ? value : { key, patch };
+      });
     }).catch((reason: unknown) => {
       if (isCurrent) setPreview({ key, patch: "", error: messageOf(reason) });
     });
     return () => { isCurrent = false; };
-  }, [repo, id, isStaged, key, options]);
+  }, [repo, id, isStaged, key, revision, options]);
 
   useEffect(() => {
     let isCurrent = true;
