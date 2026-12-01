@@ -12,9 +12,20 @@ const RENAMED: &str = "R";
 impl Repository {
     /// Throws away the changes to each file the way GitHub Desktop does: tracked files
     /// return to `HEAD`, and files that never existed in `HEAD` go to the freedesktop
-    /// Trash at `trash`, so the user can still recover them. Nothing changes unless
-    /// every file can be discarded.
+    /// Trash at `trash`, so the user can still recover them.
     pub fn discard(&self, ids: &[String], trash: &Path) -> Result<(), String> {
+        self.discard_with(ids, |path, should_keep| {
+            move_to_trash(path, trash, should_keep)
+        })
+    }
+
+    /// Discards changes using a platform Trash operation. For a tracked file the
+    /// operation may keep the original in place or move it before Git restores it.
+    pub fn discard_with(
+        &self,
+        ids: &[String],
+        trash: impl Fn(&Path, bool) -> Result<(), String>,
+    ) -> Result<(), String> {
         self.require_no_paused_operation()?;
         let (_, files) = self.changed_files(ids)?;
         if files.iter().any(|file| file.has_conflict) {
@@ -34,7 +45,7 @@ impl Repository {
         for file in &new_files {
             let path = self.root().join(decode_path(&file.id)?);
             if path.symlink_metadata().is_ok() {
-                move_to_trash(&path, trash, false)?;
+                trash(&path, false)?;
             }
         }
         let originals = new_files
@@ -47,7 +58,7 @@ impl Repository {
         for file in &tracked {
             let path = self.root().join(decode_path(&file.id)?);
             if path.is_file() {
-                move_to_trash(&path, trash, true)?;
+                trash(&path, true)?;
             }
         }
         self.git_with_paths(RESTORE_ARGUMENTS, batch_paths(&tracked, |_| false)?)

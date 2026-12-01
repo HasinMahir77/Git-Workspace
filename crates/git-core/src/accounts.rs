@@ -182,7 +182,7 @@ impl GitHubCli {
     }
 
     fn command(&self) -> Command {
-        let mut command = Command::new(&self.program);
+        let mut command = crate::tool_command(&self.program);
         command
             .env("GH_PROMPT_DISABLED", "1")
             .env("NO_COLOR", "1")

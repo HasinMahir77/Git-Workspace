@@ -2,6 +2,7 @@ import { RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ToolVersion } from "../git/bindings";
 import { git } from "../git/client";
+import { isMacOS } from "../git/platform.helpers";
 import { messageOf } from "../git/workspace.helpers";
 
 export function EnvironmentSettings({ repositoryId }: { repositoryId?: string }) {
@@ -23,7 +24,9 @@ export function EnvironmentSettings({ repositoryId }: { repositoryId?: string })
 
   return (
     <div className="settings-stack">
-      <p className="muted">Git and hooks inherit this app’s environment. If a tool is missing, launch <code>git-workspace</code> from your working terminal.</p>
+      <p className="muted">Git and hooks use this app’s PATH. If a tool is missing, launch <code>{isMacOS()
+        ? '"/Applications/Git Workspace.app/Contents/MacOS/git-workspace"'
+        : "git-workspace"}</code> from your working terminal.</p>
       {error && <p role="alert" className="dialog-error">{error}</p>}
       {!tools && !error && <p role="status" className="muted">Checking tools…</p>}
       {tools && (

@@ -174,8 +174,9 @@ def verify_sidebar(desktop, label, panel_selector):
 def qualify_sidebars(desktop):
     resized = verify_sidebar(desktop, "Changes", ".file-panel")
     desktop.click("button[aria-label='History']")
-    verify_sidebar(desktop, "History", ".file-panel")
-    desktop.click("button[aria-label='Collapse History sidebar']")
+    eventually(lambda: desktop.bounds(".file-panel")["width"] == resized)
+    resized = verify_sidebar(desktop, "Changes", ".file-panel")
+    desktop.click("button[aria-label='Collapse Changes sidebar']")
     eventually(lambda: desktop.bounds(".file-panel")["width"] == 42)
     bounds = desktop.bounds(".file-panel .view-tab[aria-label='Changes']")
     x, y = round(bounds["x"] + bounds["width"] / 2), round(bounds["y"] + bounds["height"] / 2)
@@ -184,13 +185,13 @@ def qualify_sidebars(desktop):
         {"type": "pointerDown", "button": 0}, {"type": "pointerUp", "button": 0},
     ]}]})
     desktop.send("DELETE", "/actions")
-    eventually(lambda: desktop.bounds(".file-panel")["width"] == resized)
+    eventually(lambda: desktop.bounds(".file-panel")["width"] == 42)
     desktop.click("button[aria-label='History']")
     eventually(lambda: desktop.bounds(".file-panel")["width"] == 42)
-    desktop.click("button[aria-label='Expand History sidebar']")
-    eventually(lambda: desktop.bounds(".file-panel")["width"] > 190)
+    desktop.click("button[aria-label='Expand Changes sidebar']")
+    eventually(lambda: desktop.bounds(".file-panel")["width"] == resized)
     desktop.click(".file-panel .view-tab[aria-label='Changes']")
-    print("Sidebar smoke passed: mouse resize, fold and restore for all three sidebars.")
+    print("Sidebar smoke passed: mouse resize, fold and restore in Changes and History.")
 
 
 def qualify_settings(desktop, evidence):
@@ -262,7 +263,7 @@ def run(desktop, root, evidence):
 
     desktop.click(".sync-control[aria-label='Publish branch']")
     desktop.click("dialog[open] button.primary")
-    desktop.contains(".branch-control", "origin/main")
+    desktop.locate(".branch-control[title*='origin/main']")
     assert git(origin, "rev-parse", "main") == git(repo, "rev-parse", "main")
 
     desktop.click("button[aria-label='Switch repository']")
@@ -332,9 +333,10 @@ def qualify_git_credentials(desktop, root, evidence):
         store.write_text(f"{credential}\n")
         store.chmod(0o600)
         git(repo, "config", "credential.helper", f"store --file={shlex.quote(str(store))}")
-        desktop.button("Add remote")
+        desktop.click("//button[contains(@class,'sync-control')][.//span[normalize-space()='Add remote']]", "xpath")
         desktop.enter("dialog[open] label:last-of-type input", f"{origin}/{remote.name}")
         desktop.click("dialog[open] button.primary")
+        eventually(lambda: desktop.bounds("dialog[open]") is None)
         desktop.choose("Repository", "Refresh")
         desktop.contains(".branch-control", "main")
         (repo / "notes.txt").write_text("First commit\n")
@@ -345,7 +347,7 @@ def qualify_git_credentials(desktop, root, evidence):
         desktop.button("Commit to main")
         desktop.click(".sync-control[aria-label='Publish branch']")
         desktop.click("dialog[open] button.primary")
-        desktop.contains(".branch-control", "origin/main")
+        desktop.locate(".branch-control[title*='origin/main']")
         assert git(remote, "rev-parse", "main") == git(repo, "rev-parse", "main")
 
         upstream = root / "upstream.git"
@@ -368,7 +370,7 @@ def qualify_git_credentials(desktop, root, evidence):
         (repo / "notes.txt").write_text("Updated fork\n")
         git(repo, "commit", "-am", "Update notes")
         desktop.choose("Repository", "Refresh")
-        desktop.contains(".branch-control", "upstream/main · diverged")
+        desktop.locate(".branch-control[title='upstream/main · diverged']")
         desktop.click(".sync-control[aria-label='Push']")
         desktop.contains("dialog[open]", "origin/main")
         if evidence:

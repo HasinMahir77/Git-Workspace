@@ -21,10 +21,15 @@ jobs:
             os: ubuntu-22.04
             bundles: deb,appimage
             args: ""
+          - name: macOS Apple Silicon
+            os: macos-15
+            bundles: dmg
+            args: --target aarch64-apple-darwin
     steps:
       - uses: actions/checkout@v4
 
       - name: Install Ubuntu dependencies
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
@@ -43,6 +48,7 @@ jobs:
           workspaces: src-tauri
 
       - run: pnpm install --frozen-lockfile
+      - run: pnpm test
 
       - uses: tauri-apps/tauri-action@v0
         env:

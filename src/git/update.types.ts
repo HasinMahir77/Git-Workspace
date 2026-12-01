@@ -1,6 +1,6 @@
 import type { AvailableUpdate } from "./bindings";
 
-export type UpdateStatus = "available" | "installing" | "installed" | "failed";
+export type UpdateStatus = "available" | "installing" | "installed" | "downloadOpened" | "failed";
 
 export type UpdateState = {
   update: AvailableUpdate;

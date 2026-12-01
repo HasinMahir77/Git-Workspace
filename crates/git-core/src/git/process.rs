@@ -1,5 +1,7 @@
-use super::constants::{ANSI_SEQUENCE, CANCEL_MESSAGE, CREDENTIAL, LINE_LIMIT, OUTPUT_LIMIT};
-use crate::{Cancellation, Execution};
+use super::constants::{
+    ANSI_SEQUENCE, CANCEL_MESSAGE, CREDENTIAL, GIT_LOCALE, LINE_LIMIT, OUTPUT_LIMIT,
+};
+use crate::{Cancellation, Execution, tool_command};
 use std::{
     ffi::OsStr,
     io::{self, Read},
@@ -11,7 +13,7 @@ use std::{
 };
 
 fn command(directory: &Path) -> Command {
-    let mut command = Command::new("git");
+    let mut command = tool_command("git");
     command
         .current_dir(directory)
         .args(["--no-pager", "-c", "color.ui=false"])
@@ -19,7 +21,7 @@ fn command(directory: &Path) -> Command {
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .env("GIT_TERMINAL_PROMPT", "0")
-        .env("LC_ALL", "C.UTF-8");
+        .env("LC_ALL", GIT_LOCALE);
     for name in [
         "GIT_DIR",
         "GIT_WORK_TREE",

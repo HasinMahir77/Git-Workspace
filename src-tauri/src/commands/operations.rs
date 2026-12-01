@@ -6,10 +6,9 @@ use std::{
 use git_gui_core::{Execution, Operation, Repository, RepositoryInfo};
 use tauri::{State, ipc::Channel};
 
-use crate::{
-    commands::{blocking, trash_directory},
-    repositories::Repositories,
-};
+use crate::repositories::Repositories;
+
+use super::{blocking, trash};
 
 const MAX_OUTPUT_BYTES: usize = 256 * 1024;
 
@@ -36,7 +35,7 @@ pub async fn run_operation(
                 Some(commit) => repository.create_branch_at(&branch, &commit, execution),
                 None => repository.switch(&branch, true, execution),
             },
-            Operation::Discard { ids } => repository.discard(&ids, &trash_directory()?),
+            Operation::Discard { ids } => trash::discard(&repository, &ids),
             Operation::AddToGitignore { pattern } => repository.add_to_gitignore(&pattern),
             Operation::RevertCommit { commit } => repository.revert_commit(&commit, execution),
             Operation::CheckoutCommit { commit } => repository.checkout_commit(&commit, execution),

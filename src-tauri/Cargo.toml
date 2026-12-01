@@ -2,7 +2,7 @@
 name = "git-workspace"
 version = "1.0.1"
 edition = "2024"
-description = "An Ubuntu desktop client for your existing Git setup"
+description = "A desktop client for your existing Git setup"
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
@@ -11,7 +11,14 @@ tauri-build = { version = "2", features = [] }
 git-gui-core = { path = "../crates/git-core" }
 serde = { version = "1", features = ["derive"] }
 tauri = { version = "2", features = [] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
 tauri-plugin-dialog = { version = "2", default-features = false, features = ["gtk3"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+tauri-plugin-dialog = { version = "2", default-features = false }
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSError", "NSFileManager", "NSString", "NSURL"] }
 
 [features]
 custom-protocol = ["tauri/custom-protocol"]

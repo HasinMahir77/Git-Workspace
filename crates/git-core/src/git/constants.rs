@@ -3,6 +3,10 @@ use std::sync::LazyLock;
 
 pub(super) const OUTPUT_LIMIT: usize = 8 * 1024 * 1024;
 pub(super) const LINE_LIMIT: usize = 4096;
+#[cfg(target_os = "macos")]
+pub(super) const GIT_LOCALE: &str = "en_US.UTF-8";
+#[cfg(not(target_os = "macos"))]
+pub(super) const GIT_LOCALE: &str = "C.UTF-8";
 pub(super) const CANCEL_MESSAGE: &str =
     "Operation cancelled. Refresh and verify its result before retrying.";
 

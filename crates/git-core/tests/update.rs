@@ -2,11 +2,26 @@ mod support;
 
 use std::path::Path;
 
-use git_gui_core::Updater;
+use git_gui_core::{UpdatePackage, Updater};
 use serde_json::json;
 use tempfile::TempDir;
 
 const DOWNLOAD_PREFIX: &str = "file://";
+
+#[test]
+fn apple_silicon_updates_offer_the_arm64_disk_image() {
+    let feed = ReleaseFeed::publishing(
+        "v0.7.0",
+        &[
+            "Git.Workspace_0.7.0_amd64.deb",
+            "Git.Workspace_0.7.0_x64.dmg",
+            "Git.Workspace_0.7.0_aarch64.dmg",
+        ],
+    );
+    let updater = feed.updater("0.6.1").with_package(UpdatePackage::AppleSilicon);
+    assert_eq!(updater.check().unwrap().unwrap().version, "0.7.0");
+    assert!(updater.download_url().unwrap().ends_with("_aarch64.dmg"));
+}
 
 struct ReleaseFeed {
     directory: TempDir,

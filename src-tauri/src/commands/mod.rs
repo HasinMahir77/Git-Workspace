@@ -1,8 +1,10 @@
 mod accounts;
 pub use accounts::*;
+mod desktop;
 mod environment;
 mod external;
 mod operations;
+mod trash;
 mod updates;
 mod workspace;
 

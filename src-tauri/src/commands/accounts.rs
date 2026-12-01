@@ -1,12 +1,12 @@
 use std::{
-    process::{Command, Stdio},
+    ffi::OsStr,
     sync::{Arc, Mutex},
 };
 
 use git_gui_core::{Cancellation, Execution, GitHubAccounts, GitHubCli};
 use tauri::{State, ipc::Channel};
 
-use super::blocking;
+use super::{blocking, desktop::open_checked};
 
 #[derive(Clone, Default)]
 pub struct AccountActions(Arc<Mutex<Option<Cancellation>>>);
@@ -95,18 +95,8 @@ async fn change_account(
 #[tauri::command]
 pub async fn open_github_device_verification() -> Result<(), String> {
     blocking(|| {
-        let status = Command::new("xdg-open")
-            .arg("https://github.com/login/device")
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .status()
-            .map_err(|_| "Could not open the browser. Visit github.com/login/device.")?;
-        if status.success() {
-            Ok(())
-        } else {
-            Err("Could not open the browser. Visit github.com/login/device.".into())
-        }
+        open_checked(&[OsStr::new("https://github.com/login/device")])
+            .map_err(|_| "Could not open the browser. Visit github.com/login/device.".into())
     })
     .await
 }

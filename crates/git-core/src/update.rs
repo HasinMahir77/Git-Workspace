@@ -11,7 +11,21 @@ const RELEASES_URL: &str =
     "https://api.github.com/repos/HasinMahir77/Git-Workspace/releases/latest";
 const DOWNLOAD_PREFIX: &str = "https://github.com/HasinMahir77/Git-Workspace/releases/download/";
 const INSTALLER: &str = "pkexec";
-const DEB_SUFFIX: &str = "_amd64.deb";
+
+#[derive(Clone, Copy)]
+pub enum UpdatePackage {
+    Debian,
+    AppleSilicon,
+}
+
+impl UpdatePackage {
+    fn suffix(self) -> &'static str {
+        match self {
+            Self::Debian => "_amd64.deb",
+            Self::AppleSilicon => "_aarch64.dmg",
+        }
+    }
+}
 
 #[derive(Deserialize)]
 struct Release {
@@ -40,6 +54,7 @@ pub struct Updater {
     releases_url: String,
     download_prefix: String,
     installer: OsString,
+    package: UpdatePackage,
 }
 
 impl Updater {
@@ -49,6 +64,7 @@ impl Updater {
             releases_url: RELEASES_URL.to_owned(),
             download_prefix: DOWNLOAD_PREFIX.to_owned(),
             installer: INSTALLER.into(),
+            package: UpdatePackage::Debian,
         }
     }
 
@@ -63,16 +79,16 @@ impl Updater {
         self
     }
 
+    pub fn with_package(mut self, package: UpdatePackage) -> Self {
+        self.package = package;
+        self
+    }
+
     pub fn install(&self) -> Result<(), String> {
-        let (_, asset) = self
-            .newer_release()?
-            .ok_or("Git Workspace is already up to date.")?;
-        if !asset
-            .browser_download_url
-            .starts_with(&self.download_prefix)
-        {
-            return Err("The update is not hosted where this app expects it.".into());
+        if matches!(self.package, UpdatePackage::AppleSilicon) {
+            return Err("Install the update from its disk image.".into());
         }
+        let asset = self.download_asset()?;
         let directory = tempfile::tempdir().map_err(|error| error.to_string())?;
         let package = directory.path().join(&asset.name);
         run(
@@ -102,6 +118,23 @@ impl Updater {
         )
     }
 
+    pub fn download_url(&self) -> Result<String, String> {
+        Ok(self.download_asset()?.browser_download_url)
+    }
+
+    fn download_asset(&self) -> Result<Asset, String> {
+        let (_, asset) = self
+            .newer_release()?
+            .ok_or("Git Workspace is already up to date.")?;
+        if !asset
+            .browser_download_url
+            .starts_with(&self.download_prefix)
+        {
+            return Err("The update is not hosted where this app expects it.".into());
+        }
+        Ok(asset)
+    }
+
     pub fn check(&self) -> Result<Option<AvailableUpdate>, String> {
         Ok(self.newer_release()?.map(|(update, _)| update))
     }
@@ -116,7 +149,7 @@ impl Updater {
         let asset = release
             .assets
             .into_iter()
-            .find(|asset| asset.name.ends_with(DEB_SUFFIX));
+            .find(|asset| asset.name.ends_with(self.package.suffix()));
         Ok(asset
             .filter(|_| latest > current)
             .map(|asset| (AvailableUpdate { version }, asset)))

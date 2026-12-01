@@ -23,6 +23,40 @@ fn file_id(repository: &Repository, path: &str) -> String {
 }
 
 #[test]
+fn discard_restores_head_when_the_system_trash_moves_the_working_copy() {
+    let checkout = tracked_checkout();
+    checkout.write("notes.txt", "recover this edit\n");
+    checkout.write("scratch.txt", "recover this file\n");
+    let repository = Repository::open(checkout.path()).unwrap();
+    let trash = TempDir::new().unwrap();
+    let ids = [
+        file_id(&repository, "notes.txt"),
+        file_id(&repository, "scratch.txt"),
+    ];
+
+    repository
+        .discard_with(&ids, |path, _| {
+            std::fs::rename(path, trash.path().join(path.file_name().unwrap()))
+                .map_err(|error| error.to_string())
+        })
+        .unwrap();
+
+    assert!(repository.status().unwrap().files.is_empty());
+    assert_eq!(
+        std::fs::read_to_string(checkout.path().join("notes.txt")).unwrap(),
+        "one\n"
+    );
+    assert_eq!(
+        std::fs::read_to_string(trash.path().join("notes.txt")).unwrap(),
+        "recover this edit\n"
+    );
+    assert_eq!(
+        std::fs::read_to_string(trash.path().join("scratch.txt")).unwrap(),
+        "recover this file\n"
+    );
+}
+
+#[test]
 fn discarding_a_tracked_file_restores_staged_and_unstaged_edits_from_head() {
     let checkout = tracked_checkout();
     checkout.write("notes.txt", "staged edit\n");

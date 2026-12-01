@@ -23,6 +23,7 @@ import { WorkspaceDialog } from "./components/WorkspaceDialog";
 import { appMenus } from "./git/app-menu.helpers";
 import { git } from "./git/client";
 import { useExternalEditor } from "./git/useExternalEditor";
+import { formatShortcut } from "./git/platform.helpers";
 import type { TShortcut } from "./git/shortcuts.types";
 import { useShortcuts } from "./git/useShortcuts";
 import { useWindowControls } from "./git/useWindowControls";
@@ -185,6 +186,7 @@ export function App() {
     viewOnGitHub: () => { if (repo) void git.openOnGitHub(repo.id).catch(reportFailure); },
     openBranches: () => setIsBranchOpen(true), compareBranches: () => setIsComparing(true), sync: activateSync,
   });
+  const repositoryShortcut = formatShortcut("Ctrl+T");
   const hasBranch = Boolean(status?.branch);
   const branch = status?.branch ?? (status ? "Detached HEAD" : "Reading branch…");
   const viewTabs = (
@@ -207,7 +209,7 @@ export function App() {
           <h1 className={`repository-heading${sidebar.isCollapsed ? " is-folded" : ""}`}>
             <ToolbarButton className="repository-control" layout="subtitle" isDropdown icon={<RepoIcon />}
               text={repo?.name ?? "Choose a repository"} description="Current repository"
-              aria-label="Switch repository" title={repo ? `${repo.path} (Ctrl+T)` : "Switch repository (Ctrl+T)"}
+              aria-label="Switch repository" title={`${repo?.path ?? "Switch repository"} (${repositoryShortcut})`}
               onClick={() => setIsPickerOpen((value) => !value)} disabled={isRestoring}
               onContextMenu={(event) => { if (repo) repositoryMenu.show(event, repo); }} aria-expanded={isPickerOpen} aria-controls="repository-picker" />
           </h1>

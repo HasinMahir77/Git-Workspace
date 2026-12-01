@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { git } from "./client";
+import { isMacOS } from "./platform.helpers";
 import { UPDATE_CHECK_KEY } from "./update.constants";
 import { readShouldCheckForUpdates, serializeShouldCheckForUpdates } from "./update.helpers";
 import type { UpdateState } from "./update.types";
@@ -29,7 +30,7 @@ export function useUpdates() {
     setState({ ...state, status: "installing", error: "" });
     try {
       await git.installUpdate();
-      setState((current) => current && { ...current, status: "installed" });
+      setState((current) => current && { ...current, status: isMacOS() ? "downloadOpened" : "installed" });
     } catch (reason: unknown) {
       setState((current) => current && { ...current, status: "failed", error: messageOf(reason) });
     }

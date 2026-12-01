@@ -1,10 +1,10 @@
 # Git Workspace
 
-A desktop Git client for Ubuntu that runs your installed Git, so it uses your existing Git config, credential helpers, SSH agent and hooks.
+A desktop Git client for Ubuntu and Apple Silicon Macs. It runs your installed Git and uses your existing Git config, credential helpers, SSH agent and hooks.
 
 ## Download
 
-Get the latest `.deb` or `.AppImage` (Ubuntu x64) from the [Releases page](https://github.com/HasinMahir77/Git-Workspace/releases/latest). Pushing a tag like `v0.5.0` builds and publishes them.
+Get the Ubuntu x64 `.deb` or `.AppImage`, or the Apple Silicon `_aarch64.dmg`, from the [Releases page](https://github.com/HasinMahir77/Git-Workspace/releases/latest). Pushing a tag like `v1.0.2` builds and publishes the bundles.
 
 ## Install on Ubuntu
 
@@ -16,9 +16,21 @@ sudo apt install "./src-tauri/target/release/bundle/deb/Git Workspace_1.0.1_amd6
 
 Open **Git Workspace** in the app launcher. If your shell sets up tools for a repo's hooks, you can also launch the app by running `git-workspace` from that terminal.
 
+## Install on macOS
+
+Install Git with `xcode-select --install` or Homebrew, then open the Apple Silicon disk image and drag **Git Workspace** into **Applications**. The app includes the standard Homebrew paths when launched from Finder. Install GitHub CLI with `brew install gh` if you use GitHub accounts or pull request status.
+
+If your hooks need tools from a shell version manager, run the app directly from that terminal:
+
+```sh
+"/Applications/Git Workspace.app/Contents/MacOS/git-workspace"
+```
+
+Updates open the new disk image download in your browser. Quit the running app before replacing it in Applications. Builds without Developer ID signing and notarization can be blocked by Gatekeeper. You can build locally using the steps below for MacBook testing.
+
 ## Workspace and settings
 
-The File, Repository, and Branch menus sit above the toolbar and hold Refresh, Open in Terminal, Options, and the repository and branch actions. Use the repository, branch, sync, and pull request controls in the toolbar. Git Workspace fetches in the background every five minutes, so the ahead and behind counts stay current. When the branch has a pull request on github.com, the toolbar shows its number, state, and check status (this needs GitHub CLI). Otherwise it offers **Create pull request**, which opens GitHub's compare page. Search your open repositories with **Ctrl+K**, open a local checkout with **Ctrl+O**, and open Settings with **Ctrl+,**. Theme, GitHub accounts, and Git environment diagnostics are in Settings.
+The File, Repository, and Branch menus sit above the toolbar and hold Refresh, Open in Terminal, Options, and the repository and branch actions. Use the repository, branch, sync, and pull request controls in the toolbar. Git Workspace fetches in the background every five minutes, so the ahead and behind counts stay current. When the branch has a pull request on github.com, the toolbar shows its number, state, and check status (this needs GitHub CLI). Otherwise it offers **Create pull request**, which opens GitHub's compare page. Search your open repositories with **Ctrl+K**, open a local checkout with **Ctrl+O**, and open Settings with **Ctrl+,**. On macOS, use **Command** in place of **Ctrl**. Theme, GitHub accounts, and Git environment diagnostics are in Settings.
 
 ## Compare, merge, and recovery
 
@@ -28,7 +40,7 @@ Merge, Rebase, and Cherry-pick need a clean working tree. When Git stops, a bar 
 
 ## Context menus
 
-Right-click works like GitHub Desktop. On the current repository (or any repository in the picker): copy name or path, view on GitHub, open in Terminal, show in the file manager, open in your editor, and remove from the list. On a changed file or a selection: discard changes, ignore a file, folder, or extension, include or exclude, copy paths, and open it. Discard moves the working copy to the freedesktop Trash first, so it can be recovered. On a commit in History: checkout, revert, create a branch, cherry-pick, copy the SHA, and view on GitHub. History also lists each commit's changed files next to a per-file diff.
+Right-click works like GitHub Desktop. On the current repository (or any repository in the picker): copy name or path, view on GitHub, open in Terminal, show in the file manager, open in your editor, and remove from the list. On a changed file or a selection: discard changes, ignore a file, folder, or extension, include or exclude, copy paths, and open it. Discard sends the working copy to your system Trash so you can recover it. On a commit in History: checkout, revert, create a branch, cherry-pick, copy the SHA, and view on GitHub. History also lists each commit's changed files next to a per-file diff.
 
 ## Stash and hunks
 
@@ -46,15 +58,14 @@ If Git HTTPS uses another credential helper, **Set up Git HTTPS** configures the
 
 ## Develop
 
-Use Node 22, pnpm 10.29.3, stable Rust, and the [Tauri Ubuntu build dependencies](https://v2.tauri.app/start/prerequisites/).
+Use Node 22, pnpm 10.29.3, stable Rust, and the [Tauri build dependencies](https://v2.tauri.app/start/prerequisites/) for your platform.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm tauri dev
-pnpm package:deb
 ```
 
-`pnpm package:deb` builds the `.deb` and deletes bundles from older versions, so `bundle/deb` only holds the current one.
+On Ubuntu, `pnpm package:deb` builds the `.deb` and removes older `.deb` bundles. On an Apple Silicon Mac, run `pnpm tauri build --target aarch64-apple-darwin` to build the disk image in `src-tauri/target/aarch64-apple-darwin/release/bundle/dmg`.
 
 The Rust Git layer is in `crates/git-core`. Tauri registers explicitly opened worktrees and exposes typed commands from `src-tauri`. The React app is in `src`. Run `pnpm bindings:generate` after editing IPC types in Rust.
 
@@ -64,9 +75,12 @@ The Rust Git layer is in `crates/git-core`. Tauri registers explicitly opened wo
 pnpm test
 pnpm build
 cargo clippy --workspace --all-targets -- -D warnings
+cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
 ```
 
-The native smoke test uses the packaged binary, a temporary checkout, and a local bare remote. Install `webkit2gtk-driver` and `tauri-driver`, then start `tauri-driver` in one terminal and run this in another:
+On macOS, open the installed app from Finder and add a disposable checkout with **Command+O**. Check staging and committing, then discard an edit and a new file and find both in Trash. Use the Repository menu to try Finder, Terminal, your editor, and a GitHub link. In Settings, check that Git and GitHub CLI appear in the tool list.
+
+On Ubuntu, the native smoke test uses the packaged binary, a temporary checkout, and a local bare remote. Install `webkit2gtk-driver` and `tauri-driver`, then start `tauri-driver` in one terminal and run this in another:
 
 ```sh
 python3 tests/native_smoke.py src-tauri/target/release/git-workspace

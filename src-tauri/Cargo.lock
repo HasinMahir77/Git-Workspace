@@ -1137,6 +1137,8 @@ name = "git-workspace"
 version = "1.0.1"
 dependencies = [
  "git-gui-core",
+ "objc2",
+ "objc2-foundation",
  "serde",
  "tauri",
  "tauri-build",
