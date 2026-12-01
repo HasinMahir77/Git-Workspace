@@ -217,7 +217,6 @@ export function History({ sidebar, repo, revision, tabs, current, isBusy, isDirt
             onDragLeave={() => setDropId((value) => value === entry.id ? null : value)} onDrop={(event) => { event.preventDefault(); dropOn(entry); }}
             onClick={(event) => { event.currentTarget.focus(); select(entry.id); }} onContextMenu={(event) => showCommitMenu(event, entry, index)}>
             <span className="history-title">
-              {entry.isUnpushed ? <span className="history-unpushed" title="Not pushed to remote" aria-label="Not pushed to remote"><ArrowUpIcon size={14} /></span> : null}
               <strong className="truncate">{entry.summary}</strong>
               {entry.tags.length > 0 && (
                 <span className="commit-tags" title={entry.tags.join(", ")}>
@@ -227,6 +226,7 @@ export function History({ sidebar, repo, revision, tabs, current, isBusy, isDirt
               )}
             </span>
             <small><span className="history-author"><CommitAvatar repo={repo} commit={entry.id} email={entry.authorEmail} name={entry.author} /><span className="truncate">{entry.author}</span></span><time dateTime={entry.date} title={commitDateTitle(entry.date)}>{commitAge(entry.date, now)}</time></small>
+            {entry.isUnpushed ? <span className="history-unpushed" title="Not pushed to remote" aria-label="Not pushed to remote"><ArrowUpIcon size={14} /></span> : null}
           </button>
         ))}
         {hasMore && <div className="history-more"><button className="button" disabled={isLoading} onClick={() => void loadMore()}>Load more commits</button></div>}
