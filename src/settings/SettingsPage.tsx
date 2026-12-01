@@ -1,5 +1,6 @@
 import { ArrowLeft, Check } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { getVersion } from "@tauri-apps/api/app";
+import { useEffect, useRef, useState } from "react";
 import { AccountSettings } from "../accounts/AccountSettings";
 import { SidebarDivider, SidebarToggle } from "../components/SidebarControls";
 import { SETTINGS } from "../components/sidebar.constants";
@@ -13,8 +14,14 @@ export function SettingsPage({
   accountError, refreshAccounts, isWorkspaceBusy, shouldCheckForUpdates, changeShouldCheckForUpdates,
 }: SettingsProps) {
   const title = useRef<HTMLHeadingElement>(null);
+  const [version, setVersion] = useState("");
   const sidebar = useSidebar(SETTINGS);
   useEffect(() => { title.current?.focus(); }, []);
+  useEffect(() => {
+    let isCurrent = true;
+    void getVersion().then((value) => { if (isCurrent) setVersion(value); }).catch(() => {});
+    return () => { isCurrent = false; };
+  }, []);
 
   return (
     <main className="settings-page" aria-label="Settings">
@@ -61,10 +68,13 @@ export function SettingsPage({
           </section>
             <section className="settings-stack" aria-labelledby="settings-updates">
               <h2 id="settings-updates">Updates</h2>
-              <label className="settings-card update-toggle">
-                <input type="checkbox" checked={shouldCheckForUpdates} onChange={(event) => changeShouldCheckForUpdates(event.target.checked)} />
-                <span>Check for updates when Git Workspace starts</span>
-              </label>
+              <div className="settings-card update-card">
+                <label className="update-toggle">
+                  <input type="checkbox" checked={shouldCheckForUpdates} onChange={(event) => changeShouldCheckForUpdates(event.target.checked)} />
+                  <span>Check for updates when Git Workspace starts</span>
+                </label>
+                {version && <span className="update-version">Version {version}</span>}
+              </div>
             </section>
           </div>
           {section === "environment" && (

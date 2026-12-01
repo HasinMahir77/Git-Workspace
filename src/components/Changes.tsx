@@ -1,6 +1,6 @@
 import { Check } from "lucide-react";
 import { useContext, useEffect, useRef, useState } from "react";
-import type { MouseEvent } from "react";
+import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent } from "react";
 import { git } from "../git/client";
 import { fileKind, fileStateLabel, hasStagedChanges, hasUnstagedChanges, isFullyStaged, isPartlyStaged } from "../git/changes.helpers";
 import { commitMessageIssue, messageTemplate, usesConventionalCommits } from "../git/commit-message.helpers";
@@ -65,6 +65,7 @@ export function Changes({ sidebar, repo, repositoryPath, status, revision, isBus
   const isAnyStaged = files.some((file) => hasStagedChanges(file));
 
   function select(id: string, event: MouseEvent<HTMLButtonElement>) {
+    event.currentTarget.focus();
     const start = visibleFiles.findIndex((file) => file.id === anchor.current);
     const end = visibleFiles.findIndex((file) => file.id === id);
     if (event.shiftKey && start >= 0 && end >= 0) {
@@ -77,6 +78,21 @@ export function Changes({ sidebar, repo, repositoryPath, status, revision, isBus
       anchor.current = id;
     }
     setActiveId(id);
+  }
+
+  function moveSelection(event: ReactKeyboardEvent<HTMLDivElement>) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.nativeEvent.isComposing) return;
+    const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
+    if (step === 0 || !(event.target instanceof HTMLButtonElement) || !event.target.classList.contains("file-select")) return;
+    const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>(".file-select"));
+    const nextIndex = buttons.indexOf(event.target) + step;
+    const next = visibleFiles[nextIndex];
+    if (!next) return;
+    event.preventDefault();
+    setSelectedIds([next.id]);
+    setActiveId(next.id);
+    anchor.current = next.id;
+    buttons[nextIndex]?.focus();
   }
 
   async function stageAll(shouldStage: boolean, targets: typeof files) {
@@ -252,7 +268,7 @@ export function Changes({ sidebar, repo, repositoryPath, status, revision, isBus
             <input className="field" type="search" aria-label="Filter changed files" placeholder="Filter" value={query}
               onChange={(event) => setQuery(event.target.value)} />
           </div>
-          <div className="file-list" ref={fileList} role="group" aria-label="Changed files" onContextMenu={showListMenu}>
+          <div className="file-list" ref={fileList} role="group" aria-label="Changed files" onContextMenu={showListMenu} onKeyDown={moveSelection}>
             {visibleFiles.length === 0 && <div className="empty">No files match</div>}
             {visibleFiles.map((entry) => <FileRow key={entry.id} file={entry} isSelected={selectedIds.includes(entry.id) || (selectedIds.length === 0 && entry.id === file?.id)}
               select={select} toggle={toggle} showMenu={showFileMenu} isBusy={isBusy} />)}

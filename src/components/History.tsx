@@ -108,6 +108,8 @@ export function History({ sidebar, repo, revision, tabs, current, isBusy, isDirt
   }
 
   function moveSelection(event: KeyboardEvent<HTMLElement>) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.nativeEvent.isComposing) return;
+    if (!(event.target instanceof HTMLButtonElement) || !event.target.classList.contains("history-item")) return;
     const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
     if (step === 0 || !commit) return;
     const next = commits[commits.findIndex((entry) => entry.id === commit.id) + step];
@@ -213,7 +215,7 @@ export function History({ sidebar, repo, revision, tabs, current, isBusy, isDirt
             onDragEnd={() => { setDragged(null); setDropId(null); }}
             onDragOver={(event) => { if (dragged && dragged.id !== entry.id) { event.preventDefault(); setDropId(entry.id); } }}
             onDragLeave={() => setDropId((value) => value === entry.id ? null : value)} onDrop={(event) => { event.preventDefault(); dropOn(entry); }}
-            onClick={() => select(entry.id)} onContextMenu={(event) => showCommitMenu(event, entry, index)}>
+            onClick={(event) => { event.currentTarget.focus(); select(entry.id); }} onContextMenu={(event) => showCommitMenu(event, entry, index)}>
             <span className="history-title">
               <strong className="truncate">{entry.summary}</strong>
               {entry.tags.length > 0 && (

@@ -292,7 +292,15 @@ textarea.field { height: auto; padding: 5px; resize: vertical; }
 .field:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 1px var(--focus-shadow); }
 .field:disabled { background: var(--muted-page); color: var(--muted); }
 select.field { padding: 0 5px; }
-input[type="checkbox"] { flex-shrink: 0; width: 13px; height: 13px; margin: 0; accent-color: var(--accent); }
+input[type="checkbox"] { appearance: none; flex-shrink: 0; width: 16px; height: 16px; margin: 0; border: 1px solid var(--control-line); border-radius: 4px; background: var(--input); cursor: pointer; }
+input[type="checkbox"]:hover:not(:disabled) { border-color: var(--accent); }
+input[type="checkbox"]:checked, input[type="checkbox"]:indeterminate { border-color: var(--accent); background-color: var(--accent); background-position: center; background-repeat: no-repeat; }
+input[type="checkbox"]:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3.5 8 3 3 6-6' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+input[type="checkbox"]:indeterminate { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8h8' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+input[type="checkbox"]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+input[type="checkbox"]:disabled { opacity: 0.5; cursor: not-allowed; }
+.file-list:focus-within .file-row.selected input[type="checkbox"]:checked, .file-list:focus-within .file-row.selected input[type="checkbox"]:indeterminate { border-color: var(--selected-active-text); }
+@media (forced-colors: active) { input[type="checkbox"] { appearance: auto; } }
 
 /* App frame */
 .app-frame, .workspace-page, .settings-page { width: 100%; height: 100vh; overflow: hidden; }
@@ -634,7 +642,9 @@ dialog::backdrop { background: var(--overlay); }
 .settings-general { display: grid; gap: 32px; }
 .settings-stack > h2 { font-size: 20px; font-weight: 400; }
 .settings-stack > .button { justify-self: start; }
+.update-card { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 20px; }
 .update-toggle { display: flex; align-items: center; gap: 8px; }
+.update-version { margin-left: auto; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .settings-card { padding: 10px 15px; border: 1px solid var(--line); border-radius: var(--radius); }
 .settings-card .diagnostic-row { padding: 5px 0; }
 .settings-card .diagnostic-row + .diagnostic-row { border-top: 1px solid var(--line); }

@@ -1,7 +1,7 @@
 import { UserRound } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { git } from "../git/client";
-import { githubLoginFromEmail } from "../git/commit-author.helpers";
+import { githubLoginFromEmail, knownAuthorLogin, rememberAuthorLogin, subscribeAuthorLogins } from "../git/commit-author.helpers";
 import { AVATAR_SIZE, GITHUB_AVATAR_URL, GRAVATAR_URL } from "./commit-avatar.constants";
 
 const loginLookups = new Map<string, Promise<string | null>>();
@@ -10,7 +10,13 @@ function lookUpLogin(repo: string, commit: string) {
   const key = `${repo}:${commit}`;
   const cached = loginLookups.get(key);
   if (cached) return cached;
-  const lookup = git.commitAuthorLogin(repo, commit).catch(() => null);
+  const lookup = git.commitAuthorLogin(repo, commit).then((login) => {
+    if (!login) loginLookups.delete(key);
+    return login;
+  }).catch(() => {
+    loginLookups.delete(key);
+    return null;
+  });
   loginLookups.set(key, lookup);
   return lookup;
 }
@@ -27,7 +33,8 @@ async function gravatarUrl(email: string) {
 }
 
 export function CommitAvatar({ repo, commit, email, name }: { repo: string; commit: string; email: string; name: string }) {
-  const login = githubLoginFromEmail(email);
+  const knownLogin = useSyncExternalStore(subscribeAuthorLogins, () => knownAuthorLogin(repo, email));
+  const login = githubLoginFromEmail(email) ?? knownLogin;
   const [source, setSource] = useState(login ? githubAvatarUrl(login) : "");
   const [isBroken, setIsBroken] = useState(false);
 
@@ -37,6 +44,7 @@ export function CommitAvatar({ repo, commit, email, name }: { repo: string; comm
     let isCurrent = true;
     setSource("");
     void lookUpLogin(repo, commit).then(async (found) => {
+      if (found) rememberAuthorLogin(repo, email, found);
       const url = found ? githubAvatarUrl(found) : email ? await gravatarUrl(email) : "";
       if (isCurrent) setSource(url);
     });
