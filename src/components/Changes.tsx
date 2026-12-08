@@ -8,6 +8,7 @@ import { DiffViewContext } from "../git/DiffViewContext";
 import { isDefaultDiffOptions } from "../git/diff-view.helpers";
 import { filterByPath } from "../git/file-filter.helpers";
 import { splitPath } from "../git/path.helpers";
+import { followRenames } from "../git/rename.helpers";
 import { copyText } from "../git/clipboard.helpers";
 import { changesListMenu, changesMenu } from "../git/menu.helpers";
 import { useExternalEditor } from "../git/useExternalEditor";
@@ -42,8 +43,8 @@ function FileRow({ file, isSelected, select, toggle, showMenu, isBusy }: FileRow
 }
 
 export function Changes({ sidebar, repo, repositoryPath, status, revision, isBusy, draft, changeDraft, run, report, tabs, viewHistory, openTerminal }: Props) {
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [pickedActiveId, setActiveId] = useState<string | null>(null);
+  const [pickedIds, setSelectedIds] = useState<string[]>([]);
   const [pickedSide, setPickedSide] = useState<DiffSide | null>(null);
   const [discarding, setDiscarding] = useState<ChangedFile[] | null>(null);
   const [query, setQuery] = useState("");
@@ -58,6 +59,7 @@ export function Changes({ sidebar, repo, repositoryPath, status, revision, isBus
   const editorLabel = useExternalEditor();
   const [preview, setPreview] = useState<{ key: string; patch: string; error?: string } | null>(null);
   const files = status.files;
+  const selectedIds = followRenames(files, pickedIds);
   const visibleFiles = filterByPath(files, query);
   const staged = files.filter(hasStagedChanges);
   const hasConflict = files.some((file) => file.hasConflict);
@@ -66,12 +68,12 @@ export function Changes({ sidebar, repo, repositoryPath, status, revision, isBus
 
   function select(id: string, event: MouseEvent<HTMLButtonElement>) {
     event.currentTarget.focus();
-    const start = visibleFiles.findIndex((file) => file.id === anchor.current);
+    const start = visibleFiles.findIndex((file) => anchor.current !== null && followRenames(files, [anchor.current]).includes(file.id));
     const end = visibleFiles.findIndex((file) => file.id === id);
     if (event.shiftKey && start >= 0 && end >= 0) {
       setSelectedIds(visibleFiles.slice(Math.min(start, end), Math.max(start, end) + 1).map((file) => file.id));
     } else if (event.ctrlKey || event.metaKey) {
-      setSelectedIds((previous) => previous.includes(id) ? previous.filter((entry) => entry !== id) : [...previous, id]);
+      setSelectedIds(selectedIds.includes(id) ? selectedIds.filter((entry) => entry !== id) : [...selectedIds, id]);
       anchor.current = id;
     } else {
       setSelectedIds([id]);
@@ -156,6 +158,7 @@ export function Changes({ sidebar, repo, repositoryPath, status, revision, isBus
     }));
   }
 
+  const [activeId] = followRenames(files, pickedActiveId ? [pickedActiveId] : []);
   const file = files.find((entry) => entry.id === activeId) ?? files[0];
   const hasBothSides = file !== undefined && isPartlyStaged(file);
   const isStaged = file === undefined ? false : hasBothSides && pickedSide?.id === file.id ? pickedSide.isStaged : !hasUnstagedChanges(file);

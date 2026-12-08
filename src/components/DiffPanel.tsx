@@ -1,6 +1,6 @@
 import { useContext, useMemo } from "react";
 import { DiffViewContext } from "../git/DiffViewContext";
-import { splitDiff, unifiedDiff } from "../git/diff.helpers";
+import { isPureRename, splitDiff, unifiedDiff } from "../git/diff.helpers";
 import { splitPath } from "../git/path.helpers";
 import { languageOf } from "../git/syntax.language";
 import { DiffBody } from "./DiffBody";
@@ -9,6 +9,7 @@ import { FileStatusIcon } from "./FileStatusIcon";
 import type { Props } from "./diff-panel.types";
 
 const RENAME_SEPARATOR = " → ";
+const PURE_RENAME_MESSAGE = "File renamed without content changes";
 const HIDDEN_META = /^(?:index |--- |\+\+\+ )/;
 
 function Title({ title, isPath }: { title: string; isPath: boolean }) {
@@ -31,7 +32,9 @@ export function DiffPanel({ title, detail, actions, emptyTitle, patch, error, is
   )) : [], [patch, isHistory]);
   const unifiedRows = useMemo(() => patch ? unifiedDiff(patch, isHistory) : [], [patch, isHistory]);
   const language = useMemo(() => isHistory ? null : languageOf(title), [isHistory, title]);
-  const hasDiff = diffView === "unified" ? unifiedRows.length > 0 : splitRows.length > 0;
+  const isRenameOnly = !isHistory && patch !== null && isPureRename(patch);
+  const hasRows = diffView === "unified" ? unifiedRows.length > 0 : splitRows.length > 0;
+  const hasDiff = hasRows && !isRenameOnly;
   return (
     <section className="diff-panel" aria-label={isHistory ? "Commit details" : "File diff"}>
       {title ? (
@@ -47,7 +50,7 @@ export function DiffPanel({ title, detail, actions, emptyTitle, patch, error, is
         <DiffBody diffView={diffView} unifiedRows={unifiedRows} splitRows={splitRows} hunkAction={hunkAction} isIncluded={isStaged} language={language} />
       ) : (
         <div className="diff-blankslate" role={error ? "alert" : undefined}>
-          <p>{emptyMessage({ error, emptyTitle, title, isHistory, patch })}</p>
+          <p>{isRenameOnly ? PURE_RENAME_MESSAGE : emptyMessage({ error, emptyTitle, title, isHistory, patch })}</p>
           {error ? <p className="muted">{error}</p> : null}
         </div>
       )}

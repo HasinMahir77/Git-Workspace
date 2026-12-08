@@ -88,6 +88,15 @@ export function unifiedDiff(patch: string, isHistory: boolean): UnifiedRow[] {
   return rows;
 }
 
+const PURE_RENAME_LINE = "similarity index 100%";
+const MODE_CHANGE_PREFIX = "old mode ";
+
+export function isPureRename(patch: string): boolean {
+  const lines = patch.split("\n");
+  const hasModeChange = lines.some((line) => line.startsWith(MODE_CHANGE_PREFIX));
+  return lines.includes(PURE_RENAME_LINE) && !hasModeChange;
+}
+
 const MIN_LINE_NUMBER_DIGITS = 3;
 const LINE_NUMBER_DIGIT_WIDTH = 10;
 const LINE_NUMBER_PADDING = 5;
