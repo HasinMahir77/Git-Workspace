@@ -16,6 +16,7 @@ mod types;
 mod update;
 mod watch;
 mod web;
+mod worktree_renames;
 
 pub use execution::{Cancellation, Execution};
 pub use repository::Repository;

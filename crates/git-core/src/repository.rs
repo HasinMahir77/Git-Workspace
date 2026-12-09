@@ -6,7 +6,7 @@ use std::{
 
 use crate::{
     ChangedFile, DiffOptions, Execution, Status,
-    git::{git, git_allow_one, parse_status, stream_git, text},
+    git::{git, git_allow_one, git_with_index_file, parse_status, stream_git, text},
 };
 
 #[derive(Clone)]
@@ -91,7 +91,7 @@ impl Repository {
     }
 
     pub fn status(&self) -> Result<Status, String> {
-        parse_status(&git(
+        let mut status = parse_status(&git(
             self.root(),
             [
                 "--no-optional-locks",
@@ -101,7 +101,9 @@ impl Repository {
                 "-z",
                 "--untracked-files=all",
             ],
-        )?)
+        )?)?;
+        self.pair_worktree_renames(&mut status)?;
+        Ok(status)
     }
 
     pub fn commit(
@@ -138,6 +140,11 @@ impl Repository {
         options: &DiffOptions,
     ) -> Result<String, String> {
         let (_, file) = self.changed_file(id)?;
+        let scratch_index = if !is_staged && file.unstaged == "R" {
+            Some(self.scratch_index(&[decode_path(&file.id)?])?)
+        } else {
+            None
+        };
         let output = if !is_staged && file.unstaged == "?" {
             let mut path = OsString::from("./");
             path.push(decode_path(id)?);
@@ -167,7 +174,10 @@ impl Repository {
                 arguments.push("--cached");
             }
             arguments.push("--");
-            self.with_path(&arguments, &file, true)?
+            match &scratch_index {
+                Some(index) => self.with_path_in_index(&arguments, &file, index.file())?,
+                None => self.with_path(&arguments, &file, true)?,
+            }
         };
         Ok(text(&output))
     }
@@ -233,13 +243,30 @@ impl Repository {
         file: &ChangedFile,
         has_original: bool,
     ) -> Result<Vec<u8>, String> {
-        let mut arguments: Vec<OsString> = arguments.iter().map(OsString::from).collect();
-        arguments.push(decode_path(&file.id)?);
-        if let Some(original) = file.original_id.as_deref().filter(|_| has_original) {
-            arguments.push(decode_path(original)?);
-        }
-        git(self.root(), arguments)
+        git(self.root(), path_arguments(arguments, file, has_original)?)
     }
+
+    fn with_path_in_index(
+        &self,
+        arguments: &[&str],
+        file: &ChangedFile,
+        index_file: &Path,
+    ) -> Result<Vec<u8>, String> {
+        git_with_index_file(self.root(), index_file, path_arguments(arguments, file, true)?)
+    }
+}
+
+fn path_arguments(
+    arguments: &[&str],
+    file: &ChangedFile,
+    has_original: bool,
+) -> Result<Vec<OsString>, String> {
+    let mut arguments: Vec<OsString> = arguments.iter().map(OsString::from).collect();
+    arguments.push(decode_path(&file.id)?);
+    if let Some(original) = file.original_id.as_deref().filter(|_| has_original) {
+        arguments.push(decode_path(original)?);
+    }
+    Ok(arguments)
 }
 
 pub(crate) fn batch_paths(

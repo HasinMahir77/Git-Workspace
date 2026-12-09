@@ -4,14 +4,14 @@ A desktop Git client for Ubuntu and Apple Silicon Macs. It runs your installed G
 
 ## Download
 
-Get the Ubuntu x64 `.deb` or `.AppImage`, or the Apple Silicon `_aarch64.dmg`, from the [Releases page](https://github.com/HasinMahir77/Git-Workspace/releases/latest). Pushing a tag like `v1.1.6` builds and publishes the bundles.
+Get the Ubuntu x64 `.deb` or `.AppImage`, or the Apple Silicon `_aarch64.dmg`, from the [Releases page](https://github.com/HasinMahir77/Git-Workspace/releases/latest). Pushing a tag like `v1.1.7` builds and publishes the bundles.
 
 ## Install on Ubuntu
 
 Install the generated `.deb` with Ubuntu's package installer or run:
 
 ```sh
-sudo apt install "./src-tauri/target/release/bundle/deb/Git Workspace_1.1.6_amd64.deb"
+sudo apt install "./src-tauri/target/release/bundle/deb/Git Workspace_1.1.7_amd64.deb"
 ```
 
 Open **Git Workspace** in the app launcher. If your shell sets up tools for a repo's hooks, you can also launch the app by running `git-workspace` from that terminal.
@@ -44,7 +44,7 @@ Right-click works like GitHub Desktop. On the current repository (or any reposit
 
 ## Stash and hunks
 
-**Stash changes…** in Changes stashes work, with an explicit **Include untracked files** option. **Restore** applies a stash with its staging and keeps it until you drop it. To stage or unstage part of a tracked text file, click a changed line's line numbers, or drag down them to take several lines of the same hunk at once. Click the handle beside a change, or the gutter of its `@@` header row, to take the whole hunk. Blue line numbers mark staged changes. Untracked, binary, renamed, and conflicted files use the whole-file checkboxes. A file moved outside Git shows as a removed and an added file until you stage both, then as one rename if Git finds the contents similar enough. The gear in the diff header switches between the unified and split diff, hides whitespace changes, and shows more unchanged lines around each change, up to the whole file. Staging is off while those settings change the diff. Diffs show syntax colours for common languages, and the words that changed within a line are shaded.
+**Stash changes…** in Changes stashes work, with an explicit **Include untracked files** option. **Restore** applies a stash with its staging and keeps it until you drop it. To stage or unstage part of a tracked text file, click a changed line's line numbers, or drag down them to take several lines of the same hunk at once. Click the handle beside a change, or the gutter of its `@@` header row, to take the whole hunk. Blue line numbers mark staged changes. Untracked, binary, renamed, and conflicted files use the whole-file checkboxes. A file moved outside Git shows as one rename when Git finds the contents similar enough, before or after staging. The gear in the diff header switches between the unified and split diff, hides whitespace changes, and shows more unchanged lines around each change, up to the whole file. Staging is off while those settings change the diff. Diffs show syntax colours for common languages, and the words that changed within a line are shaded.
 
 ## Sidebars
 

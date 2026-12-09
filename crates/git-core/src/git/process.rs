@@ -105,12 +105,35 @@ pub(crate) fn git_allow_one(
     collect(directory, args, true)
 }
 
+/// Runs Git against `index_file` instead of the repository's own index, so a caller can
+/// stage things for a read-only question without touching what the user has staged.
+pub(crate) fn git_with_index_file(
+    directory: &Path,
+    index_file: &Path,
+    args: impl IntoIterator<Item = impl AsRef<OsStr>>,
+) -> Result<Vec<u8>, String> {
+    collect_with(directory, args, false, Some(index_file))
+}
+
 fn collect(
     directory: &Path,
     args: impl IntoIterator<Item = impl AsRef<OsStr>>,
     can_exit_one: bool,
 ) -> Result<Vec<u8>, String> {
-    let mut child = command(directory)
+    collect_with(directory, args, can_exit_one, None)
+}
+
+fn collect_with(
+    directory: &Path,
+    args: impl IntoIterator<Item = impl AsRef<OsStr>>,
+    can_exit_one: bool,
+    index_file: Option<&Path>,
+) -> Result<Vec<u8>, String> {
+    let mut command = command(directory);
+    if let Some(index_file) = index_file {
+        command.env("GIT_INDEX_FILE", index_file);
+    }
+    let mut child = command
         .args(args)
         .spawn()
         .map_err(|error| format!("Could not start Git: {error}"))?;
