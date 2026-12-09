@@ -424,6 +424,9 @@ input[type="checkbox"]:disabled { opacity: 0.5; cursor: not-allowed; }
 .file-select:focus-visible { outline-offset: -2px; }
 .file-path { display: block; }
 .file-directory { color: var(--muted); }
+.file-rename { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.file-rename .file-path { flex: 0 1 auto; min-width: 0; }
+.file-rename-arrow { flex-shrink: 0; }
 .file-status { display: flex; flex-shrink: 0; margin-left: 5px; }
 .file-status.added { color: var(--color-new); }
 .file-status.modified { color: var(--color-modified); }

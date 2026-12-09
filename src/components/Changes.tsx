@@ -1,3 +1,4 @@
+import { ArrowRightIcon } from "@primer/octicons-react";
 import { Check } from "lucide-react";
 import { useContext, useEffect, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent } from "react";
@@ -26,16 +27,27 @@ import { WorkspaceSplit } from "./WorkspaceSplit";
 import type { Draft } from "../git/workspace.types";
 import type { DiffSide, FileRowProps, Props } from "./changes.types";
 
+function FilePath({ path }: { path: string }) {
+  const { directory, name } = splitPath(path);
+  return <span className="file-path truncate"><span className="file-directory">{directory}</span>{name}</span>;
+}
+
 function FileRow({ file, isSelected, select, toggle, showMenu, isBusy }: FileRowProps) {
-  const { directory, name } = splitPath(file.path);
+  const title = file.originalPath ? `${file.originalPath} → ${file.path}` : file.path;
   const isStaged = isFullyStaged(file);
   const action = isStaged ? "Unstage" : "Stage";
   return (
     <div className={`file-row${isSelected ? " selected" : ""}`} onContextMenu={(event) => showMenu(event, file)}>
       <IndeterminateCheckbox checked={isStaged} isIndeterminate={isPartlyStaged(file)} disabled={isBusy || file.hasConflict}
         aria-label={`${action} ${file.path}`} title={`${action} ${file.path}`} onChange={() => toggle(file)} />
-      <button className="file-select" aria-pressed={isSelected} title={file.path} onClick={(event) => select(file.id, event)}>
-        <span className="file-path truncate"><span className="file-directory">{directory}</span>{name}</span>
+      <button className="file-select" aria-pressed={isSelected} title={title} onClick={(event) => select(file.id, event)}>
+        {file.originalPath ? (
+          <span className="file-rename">
+            <FilePath path={file.originalPath} />
+            <ArrowRightIcon className="file-rename-arrow" aria-label="renamed to" />
+            <FilePath path={file.path} />
+          </span>
+        ) : <FilePath path={file.path} />}
       </button>
       <FileStatusIcon kind={fileKind(file)} label={fileStateLabel(file)} />
     </div>
