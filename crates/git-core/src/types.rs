@@ -65,7 +65,40 @@ pub struct Commit {
     pub author_email: String,
     pub date: String,
     pub tags: Vec<String>,
+    pub branches: Vec<String>,
+    pub parents: Vec<String>,
     pub is_unpushed: bool,
+}
+
+#[derive(Debug, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct CommitGraph {
+    pub head: Option<String>,
+    pub commits: Vec<Commit>,
+    pub is_truncated: bool,
+}
+
+#[derive(Debug, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct BranchNode {
+    pub name: String,
+    pub parent: Option<String>,
+    pub tip: String,
+    pub summary: String,
+    pub author: String,
+    pub date: String,
+    pub upstream: Option<String>,
+    pub is_current: bool,
+    pub is_merged: bool,
+    pub ahead: u32,
+    pub behind: u32,
+}
+
+#[derive(Debug, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct BranchTree {
+    pub root: Option<String>,
+    pub branches: Vec<BranchNode>,
 }
 
 #[derive(Debug, Serialize, TS)]

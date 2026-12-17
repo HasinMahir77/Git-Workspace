@@ -1,3 +1,4 @@
+mod branch_tree;
 mod compare;
 mod discard;
 mod execution;

@@ -4,14 +4,14 @@ A desktop Git client for Ubuntu and Apple Silicon Macs. It runs your installed G
 
 ## Download
 
-Get the Ubuntu x64 `.deb` or `.AppImage`, or the Apple Silicon `_aarch64.dmg`, from the [Releases page](https://github.com/HasinMahir77/Git-Workspace/releases/latest). Pushing a tag like `v1.1.8` builds and publishes the bundles.
+Get the Ubuntu x64 `.deb` or `.AppImage`, or the Apple Silicon `_aarch64.dmg`, from the [Releases page](https://github.com/HasinMahir77/Git-Workspace/releases/latest). Pushing a tag like `v1.2.0` builds and publishes the bundles.
 
 ## Install on Ubuntu
 
 Install the generated `.deb` with Ubuntu's package installer or run:
 
 ```sh
-sudo apt install "./src-tauri/target/release/bundle/deb/Git Workspace_1.1.8_amd64.deb"
+sudo apt install "./src-tauri/target/release/bundle/deb/Git Workspace_1.2.0_amd64.deb"
 ```
 
 Open **Git Workspace** in the app launcher. If your shell sets up tools for a repo's hooks, you can also launch the app by running `git-workspace` from that terminal.
@@ -37,6 +37,14 @@ The File, Repository, and Branch menus sit above the toolbar and hold Refresh, O
 Open **Branches → Compare branches…** to compare the current branch with a local or remote branch. It shows the commits unique to each side and the changes since the merge base, without touching your checkout. From a comparison you can merge, rebase onto the other branch, or cherry-pick a commit it has. In History, **Cherry-pick onto…** applies a commit to another local branch. Remote branches in the branch menu check out as local branches that track them.
 
 Merge, Rebase, and Cherry-pick need a clean working tree. When Git stops, a bar above the work area lists unresolved files with **Mark resolved**, **Continue**, **Skip commit** (rebase and cherry-pick), and **Abort**. It reads Git's own state, so it survives a restart. Other branch changes are blocked until you finish or abort.
+
+## Branch graph
+
+**Graph** in the toolbar opens a full-window view with two tabs. **Branches** draws a tree: the default branch is at the top, and each local branch sits below the branch it forked from, so a hotfix cut from a release branch hangs under that release. Each card shows the branch name, how many commits it is ahead of and behind its parent (or that it is merged into it), its last commit, and who made it. The current branch is marked, with the path from the default branch to it drawn in the accent color. Git does not record which branch a branch was created from, so the parent is worked out from shared history and can be wrong when branches overlap heavily.
+
+**Commits** shows up to the newest 1,000 commits from every local branch, remote branch, and tag as a graph, newest on top, centered on the checked out commit.
+
+Both tabs work the same way. Drag to pan, scroll to zoom at the pointer, or use the zoom buttons. Arrow keys pan, **+** and **-** zoom, **0** returns to the current branch, and **Esc** closes the graph. Click a card or commit for its details.
 
 ## Context menus
 

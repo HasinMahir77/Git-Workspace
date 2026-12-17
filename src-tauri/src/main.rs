@@ -17,6 +17,8 @@ fn main() {
             commands::get_branches,
             commands::get_diff,
             commands::get_history,
+            commands::get_commit_graph,
+            commands::get_branch_tree,
             commands::get_commit_diff,
             commands::get_commit_files,
             commands::compare_branches,

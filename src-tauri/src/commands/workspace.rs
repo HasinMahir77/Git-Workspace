@@ -1,7 +1,7 @@
 use std::{path::PathBuf, sync::Mutex};
 
 use git_gui_core::{
-    BlameLine, BranchGroups, Commit, CommitFile, CommitMessage, Comparison, ConflictSides,
+    BlameLine, BranchGroups, BranchTree, Commit, CommitFile, CommitGraph, CommitMessage, Comparison, ConflictSides,
     DiffOptions, GitHubCli, PullRequest, Recovery, Repository, RepositoryInfo, RepositoryWatcher, StashEntry, Status,
     SyncState,
 };
@@ -92,6 +92,24 @@ pub async fn get_history(
 ) -> Result<Vec<Commit>, String> {
     let entry = state.get(&repo)?;
     blocking(move || entry.repository.history(offset)).await
+}
+
+#[tauri::command]
+pub async fn get_branch_tree(
+    repo: String,
+    state: State<'_, Repositories>,
+) -> Result<BranchTree, String> {
+    let entry = state.get(&repo)?;
+    blocking(move || entry.repository.branch_tree()).await
+}
+
+#[tauri::command]
+pub async fn get_commit_graph(
+    repo: String,
+    state: State<'_, Repositories>,
+) -> Result<CommitGraph, String> {
+    let entry = state.get(&repo)?;
+    blocking(move || entry.repository.commit_graph()).await
 }
 
 #[tauri::command]

@@ -1,29 +1,54 @@
 use crate::{
-    Commit, CommitFile, DiffOptions, Execution, Repository,
+    Commit, CommitFile, CommitGraph, DiffOptions, Execution, Repository,
     git::{git, text},
 };
 use std::collections::HashSet;
 
 pub const HISTORY_PAGE_SIZE: u32 = 30;
+pub const GRAPH_COMMIT_LIMIT: u32 = 1000;
 
 impl Repository {
     pub fn history(&self, offset: u32) -> Result<Vec<Commit>, String> {
+        self.history_for(offset, HISTORY_PAGE_SIZE, &["HEAD"])
+    }
+
+    /// Lists the newest commits from every branch, tag, and HEAD, children before parents.
+    pub fn commit_graph(&self) -> Result<CommitGraph, String> {
+        let mut commits = self.history_for(
+            0,
+            GRAPH_COMMIT_LIMIT + 1,
+            &["--topo-order", "--branches", "--remotes", "--tags", "HEAD"],
+        )?;
+        let is_truncated = commits.len() > GRAPH_COMMIT_LIMIT as usize;
+        commits.truncate(GRAPH_COMMIT_LIMIT as usize);
+        let head = if commits.is_empty() {
+            None
+        } else {
+            Some(text(&git(self.root(), ["rev-parse", "HEAD"])?).trim().to_string())
+        };
+        Ok(CommitGraph {
+            head,
+            commits,
+            is_truncated,
+        })
+    }
+
+    fn history_for(
+        &self,
+        offset: u32,
+        limit: u32,
+        revisions: &[&str],
+    ) -> Result<Vec<Commit>, String> {
         let status = self.status()?;
         if status.is_unborn {
             return Ok(Vec::new());
         }
-        let output = git(
-            self.root(),
-            [
-                "log",
-                "-z",
-                COMMIT_FORMAT,
-                &format!("--max-count={HISTORY_PAGE_SIZE}"),
-                &format!("--skip={offset}"),
-                "HEAD",
-                "--",
-            ],
-        )?;
+        let max_count = format!("--max-count={limit}");
+        let skip = format!("--skip={offset}");
+        let mut log_arguments = vec!["log", "-z", COMMIT_FORMAT, &max_count, &skip];
+        log_arguments.extend(revisions);
+        log_arguments.push("--");
+        let output = git(self.root(), log_arguments)?;
         let mut commits = parse_commits(&output)?;
         if status.branch.is_some() {
             let arguments = if status.has_upstream_ref {
@@ -145,7 +170,7 @@ impl Repository {
     }
 }
 
-pub(crate) const COMMIT_FORMAT: &str = "--format=%H%x00%an%x00%aI%x00%s%x00%ae%x00%D";
+pub(crate) const COMMIT_FORMAT: &str = "--format=%H%x00%an%x00%aI%x00%s%x00%ae%x00%D%x00%P";
 
 pub(crate) fn parse_commits(output: &[u8]) -> Result<Vec<Commit>, String> {
     let output = output.strip_suffix(&[0]).unwrap_or(output);
@@ -154,9 +179,9 @@ pub(crate) fn parse_commits(output: &[u8]) -> Result<Vec<Commit>, String> {
     }
     let fields: Vec<_> = output.split(|byte| *byte == 0).collect();
     fields
-        .chunks(6)
+        .chunks(7)
         .map(|fields| {
-            let [id, author, date, summary, author_email, refs] = fields else {
+            let [id, author, date, summary, author_email, refs, parents] = fields else {
                 return Err("Invalid Git history record".into());
             };
             Ok(Commit {
@@ -166,6 +191,8 @@ pub(crate) fn parse_commits(output: &[u8]) -> Result<Vec<Commit>, String> {
                 summary: text(summary),
                 author_email: text(author_email),
                 tags: tags_in(&text(refs)),
+                branches: branches_in(&text(refs)),
+                parents: text(parents).split_whitespace().map(str::to_string).collect(),
                 is_unpushed: false,
             })
         })
@@ -175,6 +202,15 @@ pub(crate) fn parse_commits(output: &[u8]) -> Result<Vec<Commit>, String> {
 fn tags_in(refs: &str) -> Vec<String> {
     refs.split(", ")
         .filter_map(|name| name.strip_prefix("tag: "))
+        .map(str::to_string)
+        .collect()
+}
+
+fn branches_in(refs: &str) -> Vec<String> {
+    refs.split(", ")
+        .filter(|name| !name.is_empty() && !name.starts_with("tag: ") && !name.ends_with("/HEAD"))
+        .map(|name| name.strip_prefix("HEAD -> ").unwrap_or(name))
+        .filter(|name| *name != "HEAD")
         .map(str::to_string)
         .collect()
 }

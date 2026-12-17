@@ -1,7 +1,7 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import type {
-  AvailableUpdate, BlameLine, BranchGroups, Commit, CommitFile, CommitMessage, Comparison, ConflictSides, DiffOptions, Operation, PullRequest, Recovery, RepositoryInfo,
+  AvailableUpdate, BlameLine, BranchGroups, BranchTree, Commit, CommitFile, CommitGraph, CommitMessage, Comparison, ConflictSides, DiffOptions, Operation, PullRequest, Recovery, RepositoryInfo,
   StashEntry, Status, SyncState, ToolVersion,
 } from "./bindings";
 import { DEFAULT_DIFF_OPTIONS } from "./diff-view.constants";
@@ -31,6 +31,8 @@ export const git = {
   stashes: (repo: string) => invoke<StashEntry[]>("get_stashes", { repo }),
   diff: (repo: string, file: string, isStaged: boolean, options: DiffOptions = DEFAULT_DIFF_OPTIONS) => invoke<string>("get_diff", { repo, file, isStaged, options }),
   history: (repo: string, offset: number) => invoke<Commit[]>("get_history", { repo, offset }),
+  branchTree: (repo: string) => invoke<BranchTree>("get_branch_tree", { repo }),
+  commitGraph: (repo: string) => invoke<CommitGraph>("get_commit_graph", { repo }),
   commitDiff: (repo: string, commit: string, paths: string[] = [], options: DiffOptions = DEFAULT_DIFF_OPTIONS) =>
     invoke<string>("get_commit_diff", { repo, commit, paths, options }),
   commitFiles: (repo: string, commit: string) => invoke<CommitFile[]>("get_commit_files", { repo, commit }),

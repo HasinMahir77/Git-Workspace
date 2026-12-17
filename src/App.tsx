@@ -1,6 +1,6 @@
 import { GitBranchIcon, PlusIcon, RepoIcon } from "@primer/octicons-react";
 import {
-  AlertCircle, ChevronDown, Download, FileDiff, FolderGit2, FolderOpen, FolderPlus, GitCommitHorizontal, LoaderCircle, SquareTerminal, X,
+  AlertCircle, ChevronDown, Download, FileDiff, FolderGit2, FolderOpen, FolderPlus, GitCommitHorizontal, GitGraph, LoaderCircle, SquareTerminal, X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AccountAvatar } from "./accounts/AccountAvatar";
@@ -15,6 +15,7 @@ import { RecoveryBar } from "./components/RecoveryBar";
 import { SyncButton } from "./components/SyncButton";
 import { ToolbarButton } from "./components/ToolbarButton";
 import { Changes } from "./components/Changes";
+import { GraphView } from "./components/GraphView";
 import { History } from "./components/History";
 import { RepositoryPicker } from "./components/RepositoryPicker";
 import { CHANGES } from "./components/sidebar.constants";
@@ -51,6 +52,7 @@ export function App() {
   const branchButton = useRef<HTMLButtonElement>(null);
   const [dialog, setDialog] = useState<DialogKind | null>(null);
   const [isComparing, setIsComparing] = useState(false);
+  const [isGraphOpen, setIsGraphOpen] = useState(false);
   const [view, setView] = useState<View>("changes");
   const sidebar = useSidebar(CHANGES);
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
@@ -234,6 +236,9 @@ export function App() {
                   <ToolbarButton className="sync-control" icon={<PlusIcon />} text="Add remote" description="No remote configured"
                     disabled={isBusy} onClick={() => showDialog("addRemote")} />
                 </div> : null}
+                <ToolbarButton className="graph-control" icon={<GitGraph size={16} />} text="Graph" description="All branches"
+                  aria-label="Branch graph" aria-pressed={isGraphOpen} title="Show the branch graph"
+                  onClick={() => { setIsComparing(false); setIsGraphOpen((value) => !value); }} />
                 <PullRequestButton repo={repo.id} branch={status?.branch ?? null} hasUpstream={sync?.hasConfiguredUpstream ?? false}
                   hasGitHubRemote={repositoryMenu.hasGitHubRemote(repo.id)} onError={workspace.setError} />
               </>
@@ -274,7 +279,9 @@ export function App() {
                   upstream={status?.upstream ?? null} revision={workspace.revision}
                   isBusy={isBusy} isDirty={Boolean(status?.files.length)} isPaused={isPaused} run={workspace.mutate}
                   openChanges={() => { setView("changes"); setIsComparing(false); }} close={() => setIsComparing(false)} />}
-                <div className="workspace-view" hidden={isComparing}>
+                {isGraphOpen && !isComparing && <GraphView key={repo.id} repo={repo.id} revision={workspace.revision}
+                  current={status?.branch ?? null} close={() => setIsGraphOpen(false)} />}
+                <div className="workspace-view" hidden={isComparing || isGraphOpen}>
                   {view === "history" ? (
                     <History key={repo.id} sidebar={sidebar} repo={repo.id} revision={workspace.revision} tabs={viewTabs} current={status?.branch ?? null}
                       isBusy={isBusy} isDirty={Boolean(status?.files.length)} isPaused={isPaused} run={workspace.mutate}
